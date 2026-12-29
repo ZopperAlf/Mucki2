@@ -11,9 +11,9 @@ config_version=5
 [application]
 
 config/name="Mucki – Das Chaos-Shetty"
+run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
-run/main_scene="res://scenes/Main.tscn"
 
 [display]
 
@@ -21,9 +21,9 @@ window/size/viewport_width=720
 window/size/viewport_height=1280
 window/size/window_width_override=450
 window/size/window_height_override=800
-window/handheld/orientation=1
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation=1
 
 [gui]
 
@@ -31,7 +31,6 @@ common/auto_focus_strategy=1
 
 [input_devices]
 
-pointing/emulate_mouse_from_touch=true
 joypads/ignore_joypad_on_unfocused_application=true
 
 [physics]
@@ -40,6 +39,5 @@ joypads/ignore_joypad_on_unfocused_application=true
 
 [rendering]
 
-renderer/rendering_method.web="gl_compatibility"
 rendering_device/driver.windows="d3d12"
 lights_and_shadows/multi_bounce_occlusion/enabled=true
