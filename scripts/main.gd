@@ -88,6 +88,17 @@ enum GameState { TITLE, PLAYING, RESOLVING, GAME_OVER }
 @onready var highscore_endings_label: Label = $HighscoreOverlay/Center/HighscoreCard/Margin/VBox/HighscoreEndingsLabel
 @onready var highscore_close_btn: Button = $HighscoreOverlay/Center/HighscoreCard/Margin/VBox/HighscoreCloseBtn
 
+# Stimmungs-Overlay
+@onready var mood_overlay: Control = $MoodOverlay
+@onready var mood_list: VBoxContainer = $MoodOverlay/Center/MoodCard/Margin/VBox/MoodList
+@onready var mood_close_btn: Button = $MoodOverlay/Center/MoodCard/Margin/VBox/MoodCloseBtn
+
+# Status-Überblick-Overlay
+@onready var status_overlay: Control = $StatusOverlay
+@onready var status_bars_list: VBoxContainer = $StatusOverlay/Center/StatusCard/Margin/VBox/StatusBarsList
+@onready var status_tips_label: Label = $StatusOverlay/Center/StatusCard/Margin/VBox/TipsBox/TipsLabel
+@onready var status_close_btn: Button = $StatusOverlay/Center/StatusCard/Margin/VBox/StatusCloseBtn
+
 var _state: GameState = GameState.TITLE
 var _stat_meters := {}
 var _stats := {}
@@ -144,6 +155,8 @@ func _ready() -> void:
 	toast_banner.visible = false
 	settings_overlay.visible = false
 	highscore_overlay.visible = false
+	mood_overlay.visible = false
+	status_overlay.visible = false
 
 	var preview_card: Dictionary = EventData.get_intro_cards()[0]
 	active_card.load_card(preview_card, _portrait_textures.get(str(preview_card.get("portrait", "mucki"))))
@@ -157,13 +170,17 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var modal_open := settings_overlay.visible or highscore_overlay.visible
+	var modal_open := _any_modal_open()
 	if _state == GameState.PLAYING and _has_danger and not modal_open:
 		_danger_pulse_time += delta * 3.6
 		var pulse := 0.5 + 0.5 * sin(_danger_pulse_time)
 		danger_vignette.modulate.a = 0.14 + pulse * 0.24
 	else:
 		danger_vignette.modulate.a = lerpf(danger_vignette.modulate.a, 0.0, minf(1.0, delta * 5.0))
+
+
+func _any_modal_open() -> bool:
+	return settings_overlay.visible or highscore_overlay.visible or mood_overlay.visible or status_overlay.visible
 
 
 func _load_assets() -> void:
@@ -207,6 +224,7 @@ func _setup_stat_meters() -> void:
 		stats_row.add_child(meter)
 		meter.setup(key, EventData.STAT_LABELS[key], _icon_textures[key], _particle_soft_tex)
 		meter.set_value(50.0, false)
+		meter.gui_input.connect(_on_status_bar_gui_input)
 		_stat_meters[key] = meter
 
 
@@ -239,17 +257,27 @@ func _connect_signals() -> void:
 	# Highscore-Aktionen
 	highscore_close_btn.pressed.connect(_close_highscores)
 
+	# Stimmung & Statusleiste klickbar
+	stats_row.gui_input.connect(_on_status_bar_gui_input)
+	mood_pill.gui_input.connect(_on_mood_pill_gui_input)
+	mood_close_btn.pressed.connect(_close_mood_overlay)
+	status_close_btn.pressed.connect(_close_status_overlay)
+
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var ke := event as InputEventKey
 		if ke.keycode == KEY_ESCAPE:
-			if highscore_overlay.visible:
+			if status_overlay.visible:
+				_close_status_overlay()
+			elif mood_overlay.visible:
+				_close_mood_overlay()
+			elif highscore_overlay.visible:
 				_close_highscores()
 			elif settings_overlay.visible:
 				_close_settings()
 			return
-		if settings_overlay.visible or highscore_overlay.visible:
+		if _any_modal_open():
 			return
 		if _state != GameState.PLAYING or not active_card.interactable:
 			return
@@ -301,6 +329,8 @@ func _close_settings() -> void:
 func _on_settings_restart() -> void:
 	settings_overlay.visible = false
 	highscore_overlay.visible = false
+	mood_overlay.visible = false
+	status_overlay.visible = false
 	_start_new_game()
 
 
@@ -323,6 +353,215 @@ func _close_highscores() -> void:
 		settings_overlay.visible = true
 	elif _state == GameState.PLAYING:
 		active_card.interactable = true
+
+
+# --- Stimmungs-Hinweis & Status-Überblick ---
+
+func _on_mood_pill_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		_open_mood_overlay()
+
+
+func _open_mood_overlay() -> void:
+	if _any_modal_open() or _state == GameState.TITLE:
+		return
+	sound_fx.play("tick")
+	active_card.interactable = false
+	_rebuild_mood_list()
+	mood_overlay.visible = true
+
+
+func _close_mood_overlay() -> void:
+	sound_fx.play("tick")
+	mood_overlay.visible = false
+	if _state == GameState.PLAYING and not _any_modal_open():
+		active_card.interactable = true
+
+
+func _rebuild_mood_list() -> void:
+	for child in mood_list.get_children():
+		child.queue_free()
+
+	for m_key in EventData.MOOD_ORDER:
+		var info: Dictionary = EventData.MOOD_INFO[m_key]
+		var is_active := (m_key == _current_mood)
+
+		var panel := PanelContainer.new()
+		var st := StyleBoxFlat.new()
+		var base_col: Color = info["color"]
+		st.bg_color = base_col.lightened(0.68) if is_active else Color("F2E6CE")
+		st.border_color = base_col if is_active else Color("C8AE8C")
+		st.border_width_left = 6
+		st.border_width_top = 2 if is_active else 1
+		st.border_width_right = 2 if is_active else 1
+		st.border_width_bottom = 2 if is_active else 1
+		st.corner_radius_top_left = 14
+		st.corner_radius_top_right = 14
+		st.corner_radius_bottom_right = 14
+		st.corner_radius_bottom_left = 14
+		st.content_margin_left = 14.0
+		st.content_margin_top = 10.0
+		st.content_margin_right = 14.0
+		st.content_margin_bottom = 10.0
+		panel.add_theme_stylebox_override("panel", st)
+
+		var vbox := VBoxContainer.new()
+		vbox.add_theme_constant_override("separation", 3)
+		panel.add_child(vbox)
+
+		var title := Label.new()
+		title.text = str(info["label"]) + ("  (AKTUELL)" if is_active else "")
+		title.add_theme_font_size_override("font_size", 20)
+		title.add_theme_color_override("font_color", base_col.darkened(0.28))
+		vbox.add_child(title)
+
+		var desc := Label.new()
+		desc.text = str(info.get("desc", ""))
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc.add_theme_font_size_override("font_size", 17)
+		desc.add_theme_color_override("font_color", Color("4A2E1A"))
+		vbox.add_child(desc)
+
+		mood_list.add_child(panel)
+
+
+func _on_status_bar_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		_open_status_overlay()
+
+
+func _open_status_overlay() -> void:
+	if _any_modal_open() or _state == GameState.TITLE:
+		return
+	sound_fx.play("tick")
+	active_card.interactable = false
+	_rebuild_status_overview()
+	status_overlay.visible = true
+
+
+func _close_status_overlay() -> void:
+	sound_fx.play("tick")
+	status_overlay.visible = false
+	if _state == GameState.PLAYING and not _any_modal_open():
+		active_card.interactable = true
+
+
+func _rebuild_status_overview() -> void:
+	for child in status_bars_list.get_children():
+		child.queue_free()
+
+	var urgent_tips: Array[String] = []
+	var warn_tips: Array[String] = []
+
+	for key in EventData.STAT_ORDER:
+		var val := int(_stats.get(key, 50))
+		var label_name := str(EventData.STAT_LABELS[key])
+		var bar_color := Color("4C8C54")
+		var status_text := "Gut"
+
+		if val <= 18:
+			bar_color = Color("C43B2B")
+			status_text = "KRITISCH!"
+			urgent_tips.append("• %s ist extrem niedrig (%d)! Schnell gegensteuern, sonst droht das Aus bei 0." % [label_name, val])
+		elif val >= 82:
+			bar_color = Color("C43B2B")
+			status_text = "KRITISCH!"
+			urgent_tips.append("• %s ist fast voll (%d)! Auch 100 bedeutet Game Over – bewusst etwas abbauen." % [label_name, val])
+		elif val <= 32:
+			bar_color = Color("C97D28")
+			status_text = "Niedrig"
+			warn_tips.append("• Behalte %s im Blick (%d) – am besten bald wieder anheben." % [label_name, val])
+		elif val >= 68:
+			bar_color = Color("C97D28")
+			status_text = "Hoch"
+			warn_tips.append("• %s steigt schon ziemlich hoch (%d) – nicht bis 100 übertreiben." % [label_name, val])
+
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+
+		var icon := TextureRect.new()
+		icon.texture = _icon_textures.get(key)
+		icon.custom_minimum_size = Vector2(36, 36)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.modulate = bar_color
+		row.add_child(icon)
+
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation", 4)
+		row.add_child(col)
+
+		var top_line := HBoxContainer.new()
+		col.add_child(top_line)
+
+		var name_lbl := Label.new()
+		name_lbl.text = label_name
+		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_lbl.add_theme_font_size_override("font_size", 19)
+		name_lbl.add_theme_color_override("font_color", Color("3D2312"))
+		top_line.add_child(name_lbl)
+
+		var val_lbl := Label.new()
+		val_lbl.text = "%d / 100  ·  %s" % [val, status_text]
+		val_lbl.add_theme_font_size_override("font_size", 17)
+		val_lbl.add_theme_color_override("font_color", bar_color.darkened(0.15))
+		top_line.add_child(val_lbl)
+
+		var bar_bg := Panel.new()
+		bar_bg.custom_minimum_size = Vector2(0, 14)
+		var bg_st := StyleBoxFlat.new()
+		bg_st.bg_color = Color("DECDB0")
+		bg_st.corner_radius_top_left = 7
+		bg_st.corner_radius_top_right = 7
+		bg_st.corner_radius_bottom_right = 7
+		bg_st.corner_radius_bottom_left = 7
+		bar_bg.add_theme_stylebox_override("panel", bg_st)
+		col.add_child(bar_bg)
+
+		var fill := Panel.new()
+		var fill_st := StyleBoxFlat.new()
+		fill_st.bg_color = bar_color
+		fill_st.corner_radius_top_left = 7
+		fill_st.corner_radius_top_right = 7
+		fill_st.corner_radius_bottom_right = 7
+		fill_st.corner_radius_bottom_left = 7
+		fill.add_theme_stylebox_override("panel", fill_st)
+		fill.anchor_left = 0.0
+		fill.anchor_top = 0.0
+		fill.anchor_right = clampf(float(val) / 100.0, 0.02, 1.0)
+		fill.anchor_bottom = 1.0
+		fill.offset_left = 0
+		fill.offset_top = 0
+		fill.offset_right = 0
+		fill.offset_bottom = 0
+		bar_bg.add_child(fill)
+
+		status_bars_list.add_child(row)
+
+	var tips: Array[String] = []
+	tips.append_array(urgent_tips)
+	tips.append_array(warn_tips)
+
+	if tips.is_empty():
+		tips.append("• Starke Balance! Alle Werte liegen aktuell sicher in der Mitte.")
+
+	var mood_info: Dictionary = EventData.MOOD_INFO.get(_current_mood, {})
+	if _current_mood == EventData.MOOD_KRAWALL:
+		tips.append("• Mucki ist im Krawall-Modus – rechne mit mehr Beiß- und Tritt-Karten!")
+	elif _current_mood == EventData.MOOD_HARMLOS:
+		tips.append("• Mucki wirkt scheinheilig – oft steckt hinter dem süßen Blick eine Falle.")
+	else:
+		tips.append("• Muckis Stimmung: %s (tippe oben auf das Feld für Details)." % str(mood_info.get("label", "Frech")))
+
+	if not _followup_queue.is_empty():
+		var count := _followup_queue.size()
+		if count == 1:
+			tips.append("• Achtung: 1 offenes Folge-Ereignis wartet bald im Deck!")
+		else:
+			tips.append("• Achtung: %d offene Folge-Ereignisse warten bald im Deck!" % count)
+
+	status_tips_label.text = "\n".join(tips)
 
 
 func _rebuild_highscore_list() -> void:
@@ -538,6 +777,8 @@ func _load_run_state() -> void:
 
 	settings_overlay.visible = false
 	highscore_overlay.visible = false
+	mood_overlay.visible = false
+	status_overlay.visible = false
 	title_overlay.visible = false
 	gameover_overlay.visible = false
 
@@ -556,6 +797,8 @@ func _start_new_game() -> void:
 	gameover_overlay.visible = false
 	settings_overlay.visible = false
 	highscore_overlay.visible = false
+	mood_overlay.visible = false
+	status_overlay.visible = false
 	toast_banner.visible = false
 
 	_day = 1
@@ -866,7 +1109,7 @@ func _set_mood(mood_key: String) -> void:
 		return
 	_current_mood = mood_key
 	var info: Dictionary = EventData.MOOD_INFO[mood_key]
-	mood_label.text = str(info["label"])
+	mood_label.text = "%s  ?" % str(info["label"])
 
 	var style := mood_pill.get_theme_stylebox("panel")
 	if style is StyleBoxFlat:

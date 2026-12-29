@@ -26,10 +26,26 @@ const MOOD_KRAWALL := "krawall"
 const MOOD_ORDER: Array[String] = [MOOD_HARMLOS, MOOD_FRECH, MOOD_AUFGEDREHT, MOOD_KRAWALL]
 
 const MOOD_INFO := {
-	MOOD_HARMLOS: {"label": "Scheinheilig", "color": Color("4B7F52")},
-	MOOD_FRECH: {"label": "Frech", "color": Color("A96B2C")},
-	MOOD_AUFGEDREHT: {"label": "Aufgedreht", "color": Color("9E4F76")},
-	MOOD_KRAWALL: {"label": "Krawall", "color": Color("B53C2E")},
+	MOOD_HARMLOS: {
+		"label": "Scheinheilig",
+		"color": Color("4B7F52"),
+		"desc": "Mucki tut extra süß und unschuldig. Häufiger tauchen niedliche Fallen-Karten auf – lass dich nicht blenden!",
+	},
+	MOOD_FRECH: {
+		"label": "Frech",
+		"color": Color("A96B2C"),
+		"desc": "Normalzustand: ausgeglichene Mischung aus Hof-Alltag, kleinen Streichen und Stall-Charakteren.",
+	},
+	MOOD_AUFGEDREHT: {
+		"label": "Aufgedreht",
+		"color": Color("9E4F76"),
+		"desc": "Voller Energie! Gute Zeit für Action, Story-Wendungen und mutige Entscheidungen – aber Mucki dreht schnell hoch.",
+	},
+	MOOD_KRAWALL: {
+		"label": "Krawall",
+		"color": Color("B53C2E"),
+		"desc": "Ohren flach, Zähne bereit: Muckis aggressivere Beiß- und Tritt-Karten erscheinen deutlich häufiger. Ruf & Team gut schützen!",
+	},
 }
 
 const TAG_STYLES := {
