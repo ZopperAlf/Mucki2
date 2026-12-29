@@ -25,6 +25,7 @@ func _ready() -> void:
 	_streams["start"] = _make_arpeggio([392.0, 493.88, 587.33], 0.065, 0.22)
 	_streams["milestone"] = _make_arpeggio([523.25, 659.25, 783.99, 1046.5], 0.075, 0.22)
 	_streams["luck"] = _make_arpeggio([587.33, 739.99, 880.0], 0.055, 0.22)
+	_streams["victory"] = _make_arpeggio([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.09, 0.25)
 	_streams["gameover"] = _make_arpeggio([392.0, 349.23, 311.13, 261.63], 0.11, 0.26)
 
 

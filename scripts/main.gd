@@ -62,7 +62,9 @@ enum GameState { TITLE, PLAYING, RESOLVING, GAME_OVER }
 @onready var title_load_button: Button = $TitleOverlay/Center/TitleCard/Margin/VBox/TitleActionsRow/TitleLoadButton
 @onready var title_highscore_button: Button = $TitleOverlay/Center/TitleCard/Margin/VBox/TitleActionsRow/TitleHighscoreButton
 @onready var gameover_overlay: Control = $GameOverOverlay
+@onready var gameover_icon_wrap: Panel = $GameOverOverlay/Center/GameOverCard/Margin/VBox/StatIconWrap
 @onready var gameover_stat_icon: TextureRect = $GameOverOverlay/Center/GameOverCard/Margin/VBox/StatIconWrap/GameOverStatIcon
+@onready var gameover_reason_panel: PanelContainer = $GameOverOverlay/Center/GameOverCard/Margin/VBox/ReasonBadge
 @onready var gameover_reason_badge: Label = $GameOverOverlay/Center/GameOverCard/Margin/VBox/ReasonBadge/ReasonLabel
 @onready var gameover_title: Label = $GameOverOverlay/Center/GameOverCard/Margin/VBox/GameOverTitle
 @onready var gameover_text: Label = $GameOverOverlay/Center/GameOverCard/Margin/VBox/GameOverText
@@ -89,6 +91,7 @@ enum GameState { TITLE, PLAYING, RESOLVING, GAME_OVER }
 # Highscore-Overlay
 @onready var highscore_overlay: Control = $HighscoreOverlay
 @onready var highscore_list: VBoxContainer = $HighscoreOverlay/Center/HighscoreCard/Margin/VBox/HighscoreList
+@onready var story_endings_list: VBoxContainer = $HighscoreOverlay/Center/HighscoreCard/Margin/VBox/StoryEndingsList
 @onready var highscore_endings_label: Label = $HighscoreOverlay/Center/HighscoreCard/Margin/VBox/HighscoreEndingsLabel
 @onready var highscore_close_btn: Button = $HighscoreOverlay/Center/HighscoreCard/Margin/VBox/HighscoreCloseBtn
 
@@ -139,6 +142,7 @@ var _mood_days_left: int = 4
 var _danger_pulse_time: float = 0.0
 var _has_danger: bool = false
 var _nudge_shown: bool = false
+var _family_arc_offered: bool = false
 var _toast_tween: Tween
 var _return_to_settings_from_hs: bool = false
 
@@ -680,7 +684,53 @@ func _rebuild_highscore_list() -> void:
 
 			highscore_list.add_child(row_panel)
 
-	highscore_endings_label.text = "Enden entdeckt: %d / 8" % _unlocked_endings.size()
+	# Feste Story-Enden anzeigen
+	for child in story_endings_list.get_children():
+		child.queue_free()
+
+	for eid in EventData.STORY_ENDINGS.keys():
+		var info: Dictionary = EventData.STORY_ENDINGS[eid]
+		var unlocked := _unlocked_endings.has(eid)
+
+		var row_p := PanelContainer.new()
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color("E5F0DF") if unlocked else Color("EFE6D6")
+		st.border_color = Color("3E7C47") if unlocked else Color("C6B49B")
+		st.border_width_left = 5
+		st.border_width_top = 1
+		st.border_width_right = 1
+		st.border_width_bottom = 1
+		st.corner_radius_top_left = 12
+		st.corner_radius_top_right = 12
+		st.corner_radius_bottom_right = 12
+		st.corner_radius_bottom_left = 12
+		st.content_margin_left = 12.0
+		st.content_margin_top = 7.0
+		st.content_margin_right = 12.0
+		st.content_margin_bottom = 7.0
+		row_p.add_theme_stylebox_override("panel", st)
+
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 1)
+		row_p.add_child(col)
+
+		var t_lbl := Label.new()
+		t_lbl.text = str(info["title"]) if unlocked else "??? (Noch unentdeckt)"
+		t_lbl.add_theme_font_size_override("font_size", 17)
+		t_lbl.add_theme_color_override("font_color", Color("26582E") if unlocked else Color("6B543D"))
+		col.add_child(t_lbl)
+
+		if not unlocked:
+			var h_lbl := Label.new()
+			h_lbl.text = str(info.get("hint", ""))
+			h_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			h_lbl.add_theme_font_size_override("font_size", 14)
+			h_lbl.add_theme_color_override("font_color", Color("7E654B"))
+			col.add_child(h_lbl)
+
+		story_endings_list.add_child(row_p)
+
+	highscore_endings_label.text = "Alle Enden entdeckt: %d / %d" % [_unlocked_endings.size(), EventData.TOTAL_ENDINGS]
 
 
 func _toggle_sound() -> void:
@@ -761,6 +811,7 @@ func _save_run_state() -> void:
 	cfg.set_value("run", "recent_crisis_day", _recent_crisis_day)
 	cfg.set_value("run", "deck_ids", deck_ids)
 	cfg.set_value("run", "nudge_shown", _nudge_shown)
+	cfg.set_value("run", "family_arc_offered", _family_arc_offered)
 
 	var err := cfg.save(RUN_SAVE_PATH)
 	if err == OK:
@@ -801,6 +852,7 @@ func _load_run_state() -> void:
 	_mood_days_left = int(cfg.get_value("run", "mood_days_left", 4))
 	_set_mood(str(cfg.get_value("run", "mood", EventData.MOOD_FRECH)))
 	_nudge_shown = bool(cfg.get_value("run", "nudge_shown", true))
+	_family_arc_offered = bool(cfg.get_value("run", "family_arc_offered", false))
 
 	_followup_queue.clear()
 	var loaded_fq: Array = cfg.get_value("run", "followup_queue", [])
@@ -870,6 +922,7 @@ func _start_new_game() -> void:
 	_deck_bag.clear()
 	_has_danger = false
 	_danger_pulse_time = 0.0
+	_family_arc_offered = false
 	_mood_days_left = randi_range(3, 5)
 	_set_mood(EventData.MOOD_ORDER[randi() % EventData.MOOD_ORDER.size()])
 
@@ -934,6 +987,11 @@ func _on_card_preview_changed(direction: int) -> void:
 		sound_fx.play("tick")
 
 	var effects := {}
+	var ending_key := "ending_left" if direction < 0 else "ending_right"
+	if direction != 0 and _current_card.has(ending_key):
+		for key in EventData.STAT_ORDER:
+			(_stat_meters[key] as StatMeter).set_preview_strength(0)
+		return
 	var random_key := "random_left" if direction < 0 else "random_right"
 	if direction != 0 and _current_card.has(random_key):
 		for key in EventData.STAT_ORDER:
@@ -968,6 +1026,13 @@ func _on_card_swiped(direction: int) -> void:
 	sound_fx.play("swipe")
 
 	var is_left := direction < 0
+	var ending_key := "ending_left" if is_left else "ending_right"
+	if _current_card.has(ending_key):
+		var story_end_id := str(_current_card[ending_key])
+		var timer := get_tree().create_timer(0.28)
+		timer.timeout.connect(func() -> void: _show_story_ending(story_end_id))
+		return
+
 	var effects_key := "left_effects" if is_left else "right_effects"
 	var random_key := "random_left" if is_left else "random_right"
 	var chain_key := "chain_left" if is_left else "chain_right"
@@ -1093,6 +1158,11 @@ func _pick_next_card() -> Dictionary:
 			if _cards_by_id.has(cid):
 				return _cards_by_id[cid]
 
+	# Sanfter Schub für die Mucki-Familien-Storyline ab Tag 4 (einmal pro Runde)
+	if not _family_arc_offered and _day >= 4 and _cards_by_id.has("arc_family_start") and randf() < 0.35:
+		_family_arc_offered = true
+		return _cards_by_id["arc_family_start"]
+
 	var crisis_candidates: Array[Dictionary] = []
 	for card in _all_cards:
 		if not card.has("requires_stat"):
@@ -1117,27 +1187,36 @@ func _pick_next_card() -> Dictionary:
 	elif _current_mood == EventData.MOOD_HARMLOS:
 		preferred_portrait = "mucki"
 
+	var chosen_card: Dictionary = {}
 	if preferred_portrait != "" and randf() < 0.45:
 		for i in range(_deck_bag.size()):
 			var c: Dictionary = _deck_bag[i]
 			if _is_card_valid_for_season(c, season) and str(c.get("portrait", "")) == preferred_portrait and str(c.get("speaker", "")) != _last_speaker:
+				chosen_card = c
 				_deck_bag.remove_at(i)
-				return c
+				break
 
-	for i in range(_deck_bag.size()):
-		var candidate: Dictionary = _deck_bag[i]
-		if _is_card_valid_for_season(candidate, season) and str(candidate["id"]) != _last_card_id and str(candidate.get("speaker", "")) != _last_speaker:
-			_deck_bag.remove_at(i)
-			return candidate
+	if chosen_card.is_empty():
+		for i in range(_deck_bag.size()):
+			var candidate: Dictionary = _deck_bag[i]
+			if _is_card_valid_for_season(candidate, season) and str(candidate["id"]) != _last_card_id and str(candidate.get("speaker", "")) != _last_speaker:
+				chosen_card = candidate
+				_deck_bag.remove_at(i)
+				break
 
-	_refill_deck_bag(season)
-	for i in range(_deck_bag.size()):
-		if str(_deck_bag[i]["id"]) != _last_card_id:
-			var picked: Dictionary = _deck_bag[i]
-			_deck_bag.remove_at(i)
-			return picked
-	var fallback: Dictionary = _deck_bag.pop_front()
-	return fallback
+	if chosen_card.is_empty():
+		_refill_deck_bag(season)
+		for i in range(_deck_bag.size()):
+			if str(_deck_bag[i]["id"]) != _last_card_id:
+				chosen_card = _deck_bag[i]
+				_deck_bag.remove_at(i)
+				break
+	if chosen_card.is_empty():
+		chosen_card = _deck_bag.pop_front()
+
+	if str(chosen_card.get("id", "")) == "arc_family_start":
+		_family_arc_offered = true
+	return chosen_card
 
 
 func _matches_stat_requirement(req: Dictionary) -> bool:
@@ -1252,7 +1331,13 @@ func _show_game_over(stat_key: String, side: String) -> void:
 	if is_new_ending:
 		_unlocked_endings.append(ending_id)
 
+	_apply_ending_badge_color(Color("C24738"))
 	gameover_stat_icon.texture = _icon_textures[stat_key]
+	gameover_stat_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	gameover_stat_icon.offset_left = 16.0
+	gameover_stat_icon.offset_top = 16.0
+	gameover_stat_icon.offset_right = -16.0
+	gameover_stat_icon.offset_bottom = -16.0
 	var stat_name := str(EventData.STAT_LABELS[stat_key]).to_upper()
 	gameover_reason_badge.text = "%s: %s" % [stat_name, "AUF 0" if side == "low" else "ÜBERLAUFEN"]
 	gameover_title.text = str(ending["title"])
@@ -1278,12 +1363,72 @@ func _show_game_over(stat_key: String, side: String) -> void:
 	elif is_new_ending:
 		gameover_record_badge.text = "NEUES ENDE ENTDECKT!"
 
-	gameover_endings_label.text = "Enden entdeckt: %d / 8" % _unlocked_endings.size()
+	gameover_endings_label.text = "Enden entdeckt: %d / %d" % [_unlocked_endings.size(), EventData.TOTAL_ENDINGS]
 
 	gameover_overlay.modulate.a = 0.0
 	gameover_overlay.visible = true
 	var tw := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_property(gameover_overlay, "modulate:a", 1.0, 0.28)
+
+
+func _show_story_ending(ending_id: String) -> void:
+	if not EventData.STORY_ENDINGS.has(ending_id):
+		return
+	_state = GameState.GAME_OVER
+	_has_danger = false
+	sound_fx.play("victory")
+
+	var ending: Dictionary = EventData.STORY_ENDINGS[ending_id]
+	var is_new_ending := not _unlocked_endings.has(ending_id)
+	if is_new_ending:
+		_unlocked_endings.append(ending_id)
+
+	_apply_ending_badge_color(Color("2E6F3A"))
+	var portrait_key := str(ending.get("portrait", "mucki"))
+	gameover_stat_icon.texture = _portrait_textures.get(portrait_key, _portrait_textures.get("mucki"))
+	gameover_stat_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	gameover_stat_icon.offset_left = 4.0
+	gameover_stat_icon.offset_top = 4.0
+	gameover_stat_icon.offset_right = -4.0
+	gameover_stat_icon.offset_bottom = -4.0
+	gameover_reason_badge.text = "FESTES STORY-ENDE"
+	gameover_title.text = str(ending["title"])
+	gameover_text.text = str(ending["text"])
+
+	var survived := _day
+	var is_new_record := survived > _best_days
+	if is_new_record:
+		_best_days = survived
+		best_label.text = "Rekord: %d" % _best_days
+
+	_record_highscore(survived, _get_current_season(), str(ending["title"]))
+	_save_data()
+	_update_title_best()
+
+	gameover_score.text = "Abgeschlossen an Tag %d (%s)." % [survived, _farm_name]
+	gameover_record_badge.visible = is_new_record or is_new_ending
+	if is_new_record and is_new_ending:
+		gameover_record_badge.text = "NEUES FESTES ENDE & REKORD!"
+	elif is_new_ending:
+		gameover_record_badge.text = "NEUES FESTES ENDE FREIGESCHALTET!"
+	elif is_new_record:
+		gameover_record_badge.text = "NEUER REKORD!"
+
+	gameover_endings_label.text = "Enden entdeckt: %d / %d" % [_unlocked_endings.size(), EventData.TOTAL_ENDINGS]
+
+	gameover_overlay.modulate.a = 0.0
+	gameover_overlay.visible = true
+	var tw := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(gameover_overlay, "modulate:a", 1.0, 0.32)
+
+
+func _apply_ending_badge_color(col: Color) -> void:
+	for panel_node in [gameover_icon_wrap, gameover_reason_panel]:
+		var style := panel_node.get_theme_stylebox("panel")
+		if style is StyleBoxFlat:
+			var dup := (style as StyleBoxFlat).duplicate() as StyleBoxFlat
+			dup.bg_color = col
+			panel_node.add_theme_stylebox_override("panel", dup)
 
 
 func _record_highscore(days_val: int, season: String, ending_title: String) -> void:
@@ -1303,7 +1448,7 @@ func _record_highscore(days_val: int, season: String, ending_title: String) -> v
 func _update_title_best() -> void:
 	if _best_days > 0 or not _unlocked_endings.is_empty():
 		var word := "Tag" if _best_days == 1 else "Tagen"
-		title_best_label.text = "Rekord: %d %s  ·  Enden: %d/8" % [_best_days, word, _unlocked_endings.size()]
+		title_best_label.text = "Rekord: %d %s  -  Enden: %d/%d" % [_best_days, word, _unlocked_endings.size(), EventData.TOTAL_ENDINGS]
 		title_best_label.visible = true
 	else:
 		title_best_label.visible = false

@@ -787,7 +787,8 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="StatIconWrap" type="Panel" parent="GameOverOverlay/Center/GameOverCard/Margin/VBox"]
-custom_minimum_size = Vector2(110, 110)
+clip_children = 2
+custom_minimum_size = Vector2(118, 118)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/panel = SubResource("StyleBoxFlat_reason_badge")
@@ -853,7 +854,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.31, 0.18, 0.9)
 theme_override_font_sizes/font_size = 19
-text = "Enden entdeckt: 0 / 8"
+text = "Enden entdeckt: 0 / 12"
 horizontal_alignment = 1
 
 [node name="RetryRow" type="HBoxContainer" parent="GameOverOverlay/Center/GameOverCard/Margin/VBox"]
@@ -1100,13 +1101,24 @@ horizontal_alignment = 1
 
 [node name="HighscoreList" type="VBoxContainer" parent="HighscoreOverlay/Center/HighscoreCard/Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
+
+[node name="StoryEndingsHeader" type="Label" parent="HighscoreOverlay/Center/HighscoreCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
+theme_override_font_sizes/font_size = 22
+text = "FESTE STORY-ENDEN"
+horizontal_alignment = 1
+
+[node name="StoryEndingsList" type="VBoxContainer" parent="HighscoreOverlay/Center/HighscoreCard/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
 
 [node name="HighscoreEndingsLabel" type="Label" parent="HighscoreOverlay/Center/HighscoreCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.31, 0.18, 0.95)
-theme_override_font_sizes/font_size = 20
-text = "Enden entdeckt: 0 / 8"
+theme_override_font_sizes/font_size = 19
+text = "Alle Enden entdeckt: 0 / 12"
 horizontal_alignment = 1
 
 [node name="HighscoreCloseBtn" type="Button" parent="HighscoreOverlay/Center/HighscoreCard/Margin/VBox"]
