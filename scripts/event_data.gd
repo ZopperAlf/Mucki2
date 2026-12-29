@@ -85,7 +85,7 @@ const TAG_STYLES := {
 
 const PORTRAIT_PATHS := {
 	"mucki": "res://assets/portraits/char_mucki.jpg",
-	"mucki_evil": "res://assets/portraits/char_mucki_evil.jpg",
+	"mucki_evil": "res://assets/portraits/char_mucki.jpg",
 	"vet": "res://assets/portraits/char_vet.jpg",
 	"smith": "res://assets/portraits/char_smith.jpg",
 	"rider": "res://assets/portraits/char_rider.jpg",

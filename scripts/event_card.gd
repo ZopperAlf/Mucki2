@@ -346,8 +346,8 @@ func _apply_portrait_variant(data: Dictionary) -> void:
 			portrait_rect.flip_h = true
 			portrait_rect.scale = Vector2(1.06, 1.06)
 		"closeup":
-			portrait_rect.pivot_offset = Vector2(p_size.x * 0.34, p_size.y * 0.32)
-			portrait_rect.scale = Vector2(1.42, 1.42)
+			portrait_rect.pivot_offset = Vector2(p_size.x * 0.28, p_size.y * 0.34)
+			portrait_rect.scale = Vector2(1.38, 1.38)
 			_show_mood_badge("sparkle")
 		"innocent":
 			portrait_rect.scale = Vector2(1.04, 1.04)
@@ -355,23 +355,23 @@ func _apply_portrait_variant(data: Dictionary) -> void:
 			_show_mood_badge("sparkle")
 		"sneaky":
 			portrait_rect.flip_h = true
-			portrait_rect.pivot_offset = Vector2(p_size.x * 0.48, p_size.y * 0.42)
-			portrait_rect.scale = Vector2(1.24, 1.24)
-			portrait_rect.rotation = deg_to_rad(-2.5)
-			portrait_rect.modulate = Color(0.96, 0.9, 0.84, 1.0)
+			portrait_rect.pivot_offset = Vector2(p_size.x * 0.72, p_size.y * 0.34)
+			portrait_rect.scale = Vector2(1.28, 1.28)
+			portrait_rect.rotation = deg_to_rad(-2.8)
+			portrait_rect.modulate = Color(0.96, 0.89, 0.82, 1.0)
 			_show_mood_badge("alert")
 		"angry":
-			portrait_rect.pivot_offset = Vector2(p_size.x * 0.54, p_size.y * 0.42)
-			portrait_rect.scale = Vector2(1.3, 1.3)
-			portrait_rect.rotation = deg_to_rad(2.5)
-			portrait_rect.modulate = Color(1.03, 0.88, 0.84, 1.0)
+			portrait_rect.pivot_offset = Vector2(p_size.x * 0.28, p_size.y * 0.32)
+			portrait_rect.scale = Vector2(1.42, 1.42)
+			portrait_rect.rotation = deg_to_rad(3.2)
+			portrait_rect.modulate = Color(1.04, 0.84, 0.8, 1.0)
 			_show_mood_badge("angry")
 		"dramatic":
 			portrait_rect.flip_h = true
-			portrait_rect.pivot_offset = Vector2(p_size.x * 0.46, p_size.y * 0.42)
-			portrait_rect.scale = Vector2(1.26, 1.26)
-			portrait_rect.rotation = deg_to_rad(2.0)
-			portrait_rect.modulate = Color(0.92, 0.9, 0.97, 1.0)
+			portrait_rect.pivot_offset = Vector2(p_size.x * 0.72, p_size.y * 0.34)
+			portrait_rect.scale = Vector2(1.34, 1.34)
+			portrait_rect.rotation = deg_to_rad(2.2)
+			portrait_rect.modulate = Color(0.9, 0.88, 0.96, 1.0)
 			_show_mood_badge("alert")
 		_:
 			portrait_rect.scale = Vector2.ONE
