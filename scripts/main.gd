@@ -55,6 +55,8 @@ enum GameState { TITLE, PLAYING, RESOLVING, GAME_OVER }
 @onready var right_hint_btn: Button = $RootLayout/BottomHints/HintsRow/RightHintBtn
 @onready var title_overlay: Control = $TitleOverlay
 @onready var title_portrait: TextureRect = $TitleOverlay/Center/TitleCard/Margin/VBox/PortraitBadge/TitlePortrait
+@onready var farm_name_input: LineEdit = $TitleOverlay/Center/TitleCard/Margin/VBox/FarmNameRow/FarmNameInput
+@onready var farm_random_btn: Button = $TitleOverlay/Center/TitleCard/Margin/VBox/FarmNameRow/FarmRandomBtn
 @onready var title_best_label: Label = $TitleOverlay/Center/TitleCard/Margin/VBox/TitleBestLabel
 @onready var play_button: Button = $TitleOverlay/Center/TitleCard/Margin/VBox/PlayButton
 @onready var title_load_button: Button = $TitleOverlay/Center/TitleCard/Margin/VBox/TitleActionsRow/TitleLoadButton
@@ -72,6 +74,8 @@ enum GameState { TITLE, PLAYING, RESOLVING, GAME_OVER }
 
 # Einstellungs-Overlay
 @onready var settings_overlay: Control = $SettingsOverlay
+@onready var settings_farm_input: LineEdit = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SettingsFarmRow/SettingsFarmInput
+@onready var settings_farm_random_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SettingsFarmRow/SettingsFarmRandomBtn
 @onready var sound_toggle_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SoundRow/SoundToggleBtn
 @onready var volume_label: Label = $SettingsOverlay/Center/SettingsCard/Margin/VBox/VolumeRow/VolumeValueLabel
 @onready var volume_slider: HSlider = $SettingsOverlay/Center/SettingsCard/Margin/VBox/VolumeSlider
@@ -95,6 +99,7 @@ enum GameState { TITLE, PLAYING, RESOLVING, GAME_OVER }
 
 # Status-Überblick-Overlay
 @onready var status_overlay: Control = $StatusOverlay
+@onready var status_title: Label = $StatusOverlay/Center/StatusCard/Margin/VBox/StatusTitle
 @onready var status_bars_list: VBoxContainer = $StatusOverlay/Center/StatusCard/Margin/VBox/StatusBarsList
 @onready var status_tips_label: Label = $StatusOverlay/Center/StatusCard/Margin/VBox/TipsBox/TipsLabel
 @onready var status_close_btn: Button = $StatusOverlay/Center/StatusCard/Margin/VBox/StatusCloseBtn
@@ -119,6 +124,8 @@ var _last_speaker: String = ""
 var _current_card: Dictionary = {}
 
 var _day: int = 1
+var _season_offset: int = 0
+var _farm_name: String = "Ponyhof Sonnenschein"
 var _best_days: int = 0
 var _highscores: Array[Dictionary] = []
 var _unlocked_endings: Array[String] = []
@@ -145,6 +152,7 @@ func _ready() -> void:
 	_connect_signals()
 
 	title_portrait.texture = _portrait_textures.get("mucki")
+	_sync_farm_name_ui()
 	_sync_sound_ui()
 	_update_title_best()
 	_update_save_buttons()
@@ -236,6 +244,10 @@ func _connect_signals() -> void:
 
 	settings_button.pressed.connect(_open_settings)
 	play_button.pressed.connect(_start_new_game)
+	farm_random_btn.pressed.connect(_randomize_farm_name)
+	farm_name_input.text_changed.connect(_on_farm_name_changed)
+	settings_farm_random_btn.pressed.connect(_randomize_farm_name)
+	settings_farm_input.text_changed.connect(_on_farm_name_changed)
 	title_load_button.pressed.connect(_load_run_state)
 	title_highscore_button.pressed.connect(func() -> void: _open_highscores(false))
 	retry_button.pressed.connect(_start_new_game)
@@ -312,11 +324,41 @@ func _layout_deck() -> void:
 
 func _open_settings() -> void:
 	sound_fx.play("tick")
+	_sync_farm_name_ui()
 	_sync_sound_ui()
 	_update_save_buttons()
 	active_card.interactable = false
 	settings_overlay.visible = true
 	highscore_overlay.visible = false
+
+
+func _on_farm_name_changed(new_text: String) -> void:
+	var cleaned := new_text.strip_edges()
+	if cleaned != "":
+		_farm_name = cleaned
+	else:
+		_farm_name = EventData.FARM_NAMES[0]
+	if farm_name_input.text != new_text:
+		farm_name_input.text = new_text
+	if settings_farm_input.text != new_text:
+		settings_farm_input.text = new_text
+	_save_data()
+
+
+func _randomize_farm_name() -> void:
+	sound_fx.play("tick")
+	var pool: Array[String] = []
+	for n in EventData.FARM_NAMES:
+		if n != _farm_name:
+			pool.append(n)
+	_farm_name = pool[randi() % pool.size()]
+	_sync_farm_name_ui()
+	_save_data()
+
+
+func _sync_farm_name_ui() -> void:
+	farm_name_input.text = _farm_name
+	settings_farm_input.text = _farm_name
 
 
 func _close_settings() -> void:
@@ -447,6 +489,7 @@ func _close_status_overlay() -> void:
 
 
 func _rebuild_status_overview() -> void:
+	status_title.text = _farm_name.to_upper()
 	for child in status_bars_list.get_children():
 		child.queue_free()
 
@@ -462,19 +505,19 @@ func _rebuild_status_overview() -> void:
 		if val <= 18:
 			bar_color = Color("C43B2B")
 			status_text = "KRITISCH!"
-			urgent_tips.append("• %s ist extrem niedrig (%d)! Schnell gegensteuern, sonst droht das Aus bei 0." % [label_name, val])
+			urgent_tips.append("- %s ist extrem niedrig (%d)! Schnell gegensteuern, sonst droht das Aus bei 0." % [label_name, val])
 		elif val >= 82:
 			bar_color = Color("C43B2B")
 			status_text = "KRITISCH!"
-			urgent_tips.append("• %s ist fast voll (%d)! Auch 100 bedeutet Game Over – bewusst etwas abbauen." % [label_name, val])
+			urgent_tips.append("- %s ist fast voll (%d)! Auch 100 bedeutet Game Over – bewusst etwas abbauen." % [label_name, val])
 		elif val <= 32:
 			bar_color = Color("C97D28")
 			status_text = "Niedrig"
-			warn_tips.append("• Behalte %s im Blick (%d) – am besten bald wieder anheben." % [label_name, val])
+			warn_tips.append("- Behalte %s im Blick (%d) – am besten bald wieder anheben." % [label_name, val])
 		elif val >= 68:
 			bar_color = Color("C97D28")
 			status_text = "Hoch"
-			warn_tips.append("• %s steigt schon ziemlich hoch (%d) – nicht bis 100 übertreiben." % [label_name, val])
+			warn_tips.append("- %s steigt schon ziemlich hoch (%d) – nicht bis 100 übertreiben." % [label_name, val])
 
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
@@ -544,22 +587,22 @@ func _rebuild_status_overview() -> void:
 	tips.append_array(warn_tips)
 
 	if tips.is_empty():
-		tips.append("• Starke Balance! Alle Werte liegen aktuell sicher in der Mitte.")
+		tips.append("- Starke Balance! Alle Werte liegen aktuell sicher in der Mitte.")
 
 	var mood_info: Dictionary = EventData.MOOD_INFO.get(_current_mood, {})
 	if _current_mood == EventData.MOOD_KRAWALL:
-		tips.append("• Mucki ist im Krawall-Modus – rechne mit mehr Beiß- und Tritt-Karten!")
+		tips.append("- Mucki ist im Krawall-Modus – rechne mit mehr Beiß- und Tritt-Karten!")
 	elif _current_mood == EventData.MOOD_HARMLOS:
-		tips.append("• Mucki wirkt scheinheilig – oft steckt hinter dem süßen Blick eine Falle.")
+		tips.append("- Mucki wirkt scheinheilig – oft steckt hinter dem süßen Blick eine Falle.")
 	else:
-		tips.append("• Muckis Stimmung: %s (tippe oben auf das Feld für Details)." % str(mood_info.get("label", "Frech")))
+		tips.append("- Muckis Stimmung: %s (tippe oben auf das Feld für Details)." % str(mood_info.get("label", "Frech")))
 
 	if not _followup_queue.is_empty():
 		var count := _followup_queue.size()
 		if count == 1:
-			tips.append("• Achtung: 1 offenes Folge-Ereignis wartet bald im Deck!")
+			tips.append("- Achtung: 1 offenes Folge-Ereignis wartet bald im Deck!")
 		else:
-			tips.append("• Achtung: %d offene Folge-Ereignisse warten bald im Deck!" % count)
+			tips.append("- Achtung: %d offene Folge-Ereignisse warten bald im Deck!" % count)
 
 	status_tips_label.text = "\n".join(tips)
 
@@ -621,7 +664,8 @@ func _rebuild_highscore_list() -> void:
 			info_col.add_child(end_lbl)
 
 			var sub_lbl := Label.new()
-			sub_lbl.text = str(entry.get("season", "Frühling"))
+			var farm_txt := str(entry.get("farm", ""))
+			sub_lbl.text = ("%s  -  %s" % [farm_txt, str(entry.get("season", "Frühling"))]) if farm_txt != "" else str(entry.get("season", "Frühling"))
 			sub_lbl.add_theme_font_size_override("font_size", 15)
 			sub_lbl.add_theme_color_override("font_color", Color("7A573B"))
 			info_col.add_child(sub_lbl)
@@ -704,6 +748,8 @@ func _save_run_state() -> void:
 		deck_ids.append(str(c["id"]))
 
 	cfg.set_value("run", "day", _day)
+	cfg.set_value("run", "season_offset", _season_offset)
+	cfg.set_value("run", "farm_name", _farm_name)
 	cfg.set_value("run", "season", _get_current_season())
 	cfg.set_value("run", "stats", _stats)
 	cfg.set_value("run", "current_card_id", str(_current_card.get("id", "")))
@@ -733,6 +779,11 @@ func _load_run_state() -> void:
 		return
 
 	_day = maxi(1, int(cfg.get_value("run", "day", 1)))
+	_season_offset = int(cfg.get_value("run", "season_offset", 0))
+	var saved_farm := str(cfg.get_value("run", "farm_name", _farm_name)).strip_edges()
+	if saved_farm != "":
+		_farm_name = saved_farm
+		_sync_farm_name_ui()
 	var loaded_stats: Dictionary = cfg.get_value("run", "stats", {})
 	_has_danger = false
 	for key in EventData.STAT_ORDER:
@@ -801,7 +852,17 @@ func _start_new_game() -> void:
 	status_overlay.visible = false
 	toast_banner.visible = false
 
+	# Hofnamen aus dem Eingabefeld übernehmen (falls leer, zufällig wählen)
+	var typed := farm_name_input.text.strip_edges()
+	if typed != "":
+		_farm_name = typed
+	else:
+		_farm_name = EventData.FARM_NAMES[randi() % EventData.FARM_NAMES.size()]
+	_sync_farm_name_ui()
+	_save_data()
+
 	_day = 1
+	_season_offset = randi() % EventData.SEASONS.size()
 	_last_card_id = ""
 	_last_speaker = ""
 	_followup_queue.clear()
@@ -809,15 +870,17 @@ func _start_new_game() -> void:
 	_deck_bag.clear()
 	_has_danger = false
 	_danger_pulse_time = 0.0
-	_mood_days_left = 4
-	_set_mood(EventData.MOOD_FRECH)
+	_mood_days_left = randi_range(3, 5)
+	_set_mood(EventData.MOOD_ORDER[randi() % EventData.MOOD_ORDER.size()])
 
+	# Leicht variierte Startwerte (44..58) für mehr Abwechslung ab Zug 1
 	for key in EventData.STAT_ORDER:
-		_stats[key] = 50
+		var start_val := randi_range(44, 58)
+		_stats[key] = start_val
 		var meter: StatMeter = _stat_meters[key]
 		meter.set_danger_highlight(false)
 		meter.set_preview_strength(0)
-		meter.set_value(50.0, false)
+		meter.set_value(float(start_val), false)
 
 	_update_day_label()
 	_apply_season_atmosphere(_get_current_season(), true)
@@ -826,6 +889,10 @@ func _start_new_game() -> void:
 	var start_card: Dictionary = intros[randi() % intros.size()]
 	_state = GameState.PLAYING
 	_show_card(start_card, false)
+
+	var season_name := _get_current_season()
+	var mood_name := str(EventData.MOOD_INFO[_current_mood]["label"])
+	_show_toast("%s (%s, %s)" % [_farm_name, season_name, mood_name], true)
 
 	if not _nudge_shown:
 		_nudge_shown = true
@@ -1128,7 +1195,7 @@ func _cycle_random_mood() -> void:
 
 
 func _get_current_season() -> String:
-	var idx := floori(float(_day - 1) / float(DAYS_PER_SEASON)) % EventData.SEASONS.size()
+	var idx := (floori(float(_day - 1) / float(DAYS_PER_SEASON)) + _season_offset) % EventData.SEASONS.size()
 	return EventData.SEASONS[idx]
 
 
@@ -1139,8 +1206,8 @@ func _update_day_label() -> void:
 
 
 func _update_hint_buttons(card: Dictionary) -> void:
-	left_hint_btn.text = "←  %s" % str(card.get("left_label", "Links"))
-	right_hint_btn.text = "%s  →" % str(card.get("right_label", "Rechts"))
+	left_hint_btn.text = str(card.get("left_label", "Links"))
+	right_hint_btn.text = str(card.get("right_label", "Rechts"))
 
 
 func _reset_hint_highlights() -> void:
@@ -1202,7 +1269,7 @@ func _show_game_over(stat_key: String, side: String) -> void:
 	_update_title_best()
 
 	var tag_word := "Tag" if survived == 1 else "Tage"
-	gameover_score.text = "Du hast den Hof %d %s geleitet." % [survived, tag_word]
+	gameover_score.text = "Du hast %s %d %s geleitet." % [_farm_name, survived, tag_word]
 	gameover_record_badge.visible = is_new_record or is_new_ending
 	if is_new_record and is_new_ending:
 		gameover_record_badge.text = "NEUER REKORD & NEUES ENDE!"
@@ -1223,6 +1290,7 @@ func _record_highscore(days_val: int, season: String, ending_title: String) -> v
 	_highscores.append({
 		"days": days_val,
 		"season": season,
+		"farm": _farm_name,
 		"ending": ending_title,
 	})
 	_highscores.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -1263,6 +1331,11 @@ func _load_save() -> void:
 
 		_sound_enabled = bool(cfg.get_value("settings", "sound_enabled", true))
 		_sound_volume = clampf(float(cfg.get_value("settings", "sound_volume", 0.8)), 0.0, 1.0)
+		var saved_farm := str(cfg.get_value("settings", "farm_name", "")).strip_edges()
+		if saved_farm != "":
+			_farm_name = saved_farm
+	else:
+		_farm_name = EventData.FARM_NAMES[randi() % EventData.FARM_NAMES.size()]
 
 	sound_fx.enabled = _sound_enabled
 	sound_fx.set_volume(_sound_volume)
@@ -1275,4 +1348,5 @@ func _save_data() -> void:
 	cfg.set_value("progress", "highscores", _highscores)
 	cfg.set_value("settings", "sound_enabled", _sound_enabled)
 	cfg.set_value("settings", "sound_volume", _sound_volume)
+	cfg.set_value("settings", "farm_name", _farm_name)
 	cfg.save(SAVE_PATH)
