@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Background: Warm misty golden-slate pasture -->
+  <rect width="256" height="256" fill="#C9D4D8"/>
+  <ellipse cx="128" cy="242" rx="155" ry="60" fill="#9FB0B8"/>
+  <!-- Huge muscular black neck -->
+  <path d="M58 256 C64 186, 78 134, 96 108 L174 116 C174 166, 188 214, 200 256 Z" fill="#1F2229"/>
+  <path d="M84 128 C78 168, 78 212, 82 256" fill="none" stroke="#363B47" stroke-width="6" opacity="0.55"/>
+  <!-- Thick dark mane -->
+  <path d="M94 64 C66 94, 54 148, 62 214 L92 198 L98 86 Z" fill="#121418"/>
+  <!-- Big upright ears (slightly nervous) -->
+  <path d="M98 76 L86 24 L126 62 Z" fill="#23262E"/>
+  <path d="M101 66 L94 38 L118 62 Z" fill="#474247"/>
+  <path d="M156 76 L176 26 L168 82 Z" fill="#191B21"/>
+  <!-- Broad majestic black head -->
+  <path d="M92 88 C94 56, 174 58, 176 92 L166 154 C162 188, 146 210, 126 210 C104 210, 90 184, 90 150 Z" fill="#262930"/>
+  <!-- Tiny white star on forehead -->
+  <polygon points="130,84 136,96 146,100 135,105 130,118 124,105 114,100 124,96" fill="#F2EFEA" opacity="0.92"/>
+  <!-- Forelock -->
+  <path d="M104 66 C122 52, 152 54, 166 76 C146 72, 124 74, 114 86 Z" fill="#121418"/>
+  <!-- Muzzle -->
+  <ellipse cx="128" cy="186" rx="34" ry="26" fill="#32353D"/>
+  <ellipse cx="114" cy="186" rx="5.5" ry="7.5" transform="rotate(-18 114 186)" fill="#101216"/>
+  <ellipse cx="142" cy="186" rx="5.5" ry="7.5" transform="rotate(18 142 186)" fill="#101216"/>
+  <!-- Big wide gentle slightly nervous eyes -->
+  <circle cx="106" cy="126" r="11" fill="#FFFFFF"/>
+  <circle cx="107" cy="126" r="6.5" fill="#1F1612"/>
+  <circle cx="109.5" cy="123" r="2.5" fill="#FFFFFF"/>
+  <circle cx="152" cy="126" r="11" fill="#FFFFFF"/>
+  <circle cx="151" cy="126" r="6.5" fill="#1F1612"/>
+  <circle cx="153.5" cy="123" r="2.5" fill="#FFFFFF"/>
+  <!-- Little sweat drop (scared of tiny Mucki!) -->
+  <path d="M174 102 C180 112, 182 120, 174 124 C166 120, 168 112, 174 102 Z" fill="#82C4E8" opacity="0.9"/>
+  <!-- Dark brown leather halter -->
+  <path d="M90 158 Q128 172 166 158" fill="none" stroke="#6E4427" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="128" cy="166" r="6.5" fill="#E3BC5F"/>
+</svg>

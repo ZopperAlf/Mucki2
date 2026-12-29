@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Horseshoe silhouette for Pferdewohl -->
+  <path d="M26 24 C16 44, 16 78, 34 98 C45 110, 56 114, 64 114 C72 114, 83 110, 94 98 C112 78, 112 44, 102 24 L82 28 C90 44, 88 70, 76 84 C71 90, 67 92, 64 92 C61 92, 57 90, 52 84 C40 70, 38 44, 46 28 Z" fill="#FFFFFF"/>
+  <!-- Subtle nail holes cut visually via dark brown? Keep pure white silhouette for tinting & fill mask -->
+  <circle cx="35" cy="40" r="4" fill="#3B2416"/>
+  <circle cx="33" cy="60" r="4" fill="#3B2416"/>
+  <circle cx="42" cy="80" r="4" fill="#3B2416"/>
+  <circle cx="93" cy="40" r="4" fill="#3B2416"/>
+  <circle cx="95" cy="60" r="4" fill="#3B2416"/>
+  <circle cx="86" cy="80" r="4" fill="#3B2416"/>
+  <circle cx="64" cy="103" r="4" fill="#3B2416"/>
+</svg>

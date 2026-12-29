@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Clean gear icon for Einstellungen -->
+  <path d="M55 12 H73 L77 27 A40 40 0 0 1 88 32 L101 24 L114 37 L106 50 A40 40 0 0 1 111 61 L126 65 V83 L111 87 A40 40 0 0 1 106 98 L114 111 L101 124 L88 116 A40 40 0 0 1 77 121 L73 136 H55 L51 121 A40 40 0 0 1 40 116 L27 124 L14 111 L22 98 A40 40 0 0 1 17 87 L2 83 V65 L17 61 A40 40 0 0 1 22 50 L14 37 L27 24 L40 32 A40 40 0 0 1 51 27 Z" transform="translate(0 -10) scale(1 1)" fill="#FDF3DC"/>
+  <circle cx="64" cy="64" r="22" fill="#3B2416"/>
+  <circle cx="64" cy="64" r="10" fill="#FDF3DC" opacity="0.22"/>
+</svg>

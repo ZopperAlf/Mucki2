@@ -1,0 +1,1035 @@
+extends Control
+## Hauptcontroller für "Mucki – Das Chaos-Shetty" (Reigns-Klon für Godot 4.8).
+
+const SAVE_PATH := "user://mucki_save.cfg"
+const RUN_SAVE_PATH := "user://mucki_run.cfg"
+const MAX_HIGHSCORES := 5
+const DAYS_PER_SEASON := 7
+const CARD_SIZE := Vector2(540.0, 710.0)
+const BACK_CARD_OFFSET := Vector2(0.0, 20.0)
+const BACK_CARD_SCALE := 0.94
+
+const SEASON_TINTS := {
+	"Frühling": Color("F4F8EA"),
+	"Sommer": Color("FFF4DC"),
+	"Herbst": Color("F4DEC6"),
+	"Winter": Color("DFEBF5"),
+}
+
+const SEASON_PARTICLES := {
+	"Frühling": {"tex": "leaf", "color": Color(0.99, 0.82, 0.84, 0.78), "gravity": Vector2(18, 28), "vel_min": 22.0, "vel_max": 48.0, "scale_min": 0.24, "scale_max": 0.42, "amount": 18},
+	"Sommer": {"tex": "soft", "color": Color(1.0, 0.94, 0.68, 0.55), "gravity": Vector2(6, -10), "vel_min": 10.0, "vel_max": 26.0, "scale_min": 0.14, "scale_max": 0.3, "amount": 22},
+	"Herbst": {"tex": "leaf", "color": Color(0.86, 0.48, 0.22, 0.82), "gravity": Vector2(24, 42), "vel_min": 26.0, "vel_max": 58.0, "scale_min": 0.26, "scale_max": 0.48, "amount": 20},
+	"Winter": {"tex": "soft", "color": Color(0.98, 0.99, 1.0, 0.85), "gravity": Vector2(10, 48), "vel_min": 24.0, "vel_max": 52.0, "scale_min": 0.14, "scale_max": 0.32, "amount": 30},
+}
+
+const STAT_ICON_PATHS := {
+	EventData.STAT_HEALTH: "res://assets/icons/stat_health.svg",
+	EventData.STAT_MONEY: "res://assets/icons/stat_money.svg",
+	EventData.STAT_TEAM: "res://assets/icons/stat_team.svg",
+	EventData.STAT_REP: "res://assets/icons/stat_rep.svg",
+}
+
+const BACKDROP_PATH := "res://assets/bg/stable_bg.jpg"
+const PARTICLE_SOFT_PATH := "res://assets/icons/particle_soft.svg"
+const PARTICLE_LEAF_PATH := "res://assets/icons/particle_leaf.svg"
+
+enum GameState { TITLE, PLAYING, RESOLVING, GAME_OVER }
+
+@onready var bg_artwork: TextureRect = $BgArtwork
+@onready var seasonal_particles: CPUParticles2D = $SeasonalParticles
+@onready var danger_vignette: TextureRect = $DangerVignette
+@onready var sound_fx: SoundFX = $SoundFX
+@onready var stats_row: HBoxContainer = $RootLayout/TopBar/StatsMargin/TopBarHBox/StatsRow
+@onready var settings_button: TextureButton = $RootLayout/TopBar/StatsMargin/TopBarHBox/SettingsWrap/SettingsButton
+@onready var day_label: Label = $RootLayout/InfoRow/DayPill/DayLabel
+@onready var mood_pill: PanelContainer = $RootLayout/InfoRow/MoodPill
+@onready var mood_label: Label = $RootLayout/InfoRow/MoodPill/MoodLabel
+@onready var best_label: Label = $RootLayout/InfoRow/BestPill/BestLabel
+@onready var deck_area: Control = $RootLayout/DeckArea
+@onready var back_card: Panel = $RootLayout/DeckArea/BackCard
+@onready var active_card: EventCard = $RootLayout/DeckArea/ActiveCard
+@onready var toast_banner: PanelContainer = $RootLayout/DeckArea/ToastBanner
+@onready var toast_label: Label = $RootLayout/DeckArea/ToastBanner/ToastLabel
+@onready var left_hint_btn: Button = $RootLayout/BottomHints/HintsRow/LeftHintBtn
+@onready var right_hint_btn: Button = $RootLayout/BottomHints/HintsRow/RightHintBtn
+@onready var title_overlay: Control = $TitleOverlay
+@onready var title_portrait: TextureRect = $TitleOverlay/Center/TitleCard/Margin/VBox/PortraitBadge/TitlePortrait
+@onready var title_best_label: Label = $TitleOverlay/Center/TitleCard/Margin/VBox/TitleBestLabel
+@onready var play_button: Button = $TitleOverlay/Center/TitleCard/Margin/VBox/PlayButton
+@onready var title_load_button: Button = $TitleOverlay/Center/TitleCard/Margin/VBox/TitleActionsRow/TitleLoadButton
+@onready var title_highscore_button: Button = $TitleOverlay/Center/TitleCard/Margin/VBox/TitleActionsRow/TitleHighscoreButton
+@onready var gameover_overlay: Control = $GameOverOverlay
+@onready var gameover_stat_icon: TextureRect = $GameOverOverlay/Center/GameOverCard/Margin/VBox/StatIconWrap/GameOverStatIcon
+@onready var gameover_reason_badge: Label = $GameOverOverlay/Center/GameOverCard/Margin/VBox/ReasonBadge/ReasonLabel
+@onready var gameover_title: Label = $GameOverOverlay/Center/GameOverCard/Margin/VBox/GameOverTitle
+@onready var gameover_text: Label = $GameOverOverlay/Center/GameOverCard/Margin/VBox/GameOverText
+@onready var gameover_score: Label = $GameOverOverlay/Center/GameOverCard/Margin/VBox/ScoreLabel
+@onready var gameover_record_badge: Label = $GameOverOverlay/Center/GameOverCard/Margin/VBox/RecordBadge
+@onready var gameover_endings_label: Label = $GameOverOverlay/Center/GameOverCard/Margin/VBox/EndingsLabel
+@onready var retry_button: Button = $GameOverOverlay/Center/GameOverCard/Margin/VBox/RetryRow/RetryButton
+@onready var go_highscore_button: Button = $GameOverOverlay/Center/GameOverCard/Margin/VBox/RetryRow/GoHighscoreButton
+
+# Einstellungs-Overlay
+@onready var settings_overlay: Control = $SettingsOverlay
+@onready var sound_toggle_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SoundRow/SoundToggleBtn
+@onready var volume_label: Label = $SettingsOverlay/Center/SettingsCard/Margin/VBox/VolumeRow/VolumeValueLabel
+@onready var volume_slider: HSlider = $SettingsOverlay/Center/SettingsCard/Margin/VBox/VolumeSlider
+@onready var save_status_label: Label = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SaveStatusLabel
+@onready var save_game_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SaveLoadRow/SaveGameBtn
+@onready var load_game_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SaveLoadRow/LoadGameBtn
+@onready var settings_highscore_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SettingsHighscoreBtn
+@onready var settings_restart_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SettingsRestartBtn
+@onready var settings_close_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SettingsCloseBtn
+
+# Highscore-Overlay
+@onready var highscore_overlay: Control = $HighscoreOverlay
+@onready var highscore_list: VBoxContainer = $HighscoreOverlay/Center/HighscoreCard/Margin/VBox/HighscoreList
+@onready var highscore_endings_label: Label = $HighscoreOverlay/Center/HighscoreCard/Margin/VBox/HighscoreEndingsLabel
+@onready var highscore_close_btn: Button = $HighscoreOverlay/Center/HighscoreCard/Margin/VBox/HighscoreCloseBtn
+
+var _state: GameState = GameState.TITLE
+var _stat_meters := {}
+var _stats := {}
+var _icon_textures := {}
+var _portrait_textures := {}
+var _particle_soft_tex: Texture2D
+var _particle_leaf_tex: Texture2D
+
+var _all_cards: Array[Dictionary] = []
+var _cards_by_id := {}
+var _intros_by_id := {}
+var _milestones := {}
+var _deck_bag: Array[Dictionary] = []
+var _followup_queue: Array[Dictionary] = []
+var _recent_crisis_day := {}
+var _last_card_id: String = ""
+var _last_speaker: String = ""
+var _current_card: Dictionary = {}
+
+var _day: int = 1
+var _best_days: int = 0
+var _highscores: Array[Dictionary] = []
+var _unlocked_endings: Array[String] = []
+var _sound_enabled: bool = true
+var _sound_volume: float = 0.8
+var _card_rest_pos: Vector2 = Vector2.ZERO
+var _fit_scale: float = 1.0
+var _current_season_applied: String = ""
+var _current_mood: String = EventData.MOOD_FRECH
+var _mood_days_left: int = 4
+var _danger_pulse_time: float = 0.0
+var _has_danger: bool = false
+var _nudge_shown: bool = false
+var _toast_tween: Tween
+var _return_to_settings_from_hs: bool = false
+
+
+func _ready() -> void:
+	randomize()
+	_load_assets()
+	_load_save()
+	_build_card_database()
+	_setup_stat_meters()
+	_connect_signals()
+
+	title_portrait.texture = _portrait_textures.get("mucki")
+	_sync_sound_ui()
+	_update_title_best()
+	_update_save_buttons()
+	_set_mood(EventData.MOOD_FRECH)
+	_layout_deck()
+
+	toast_banner.modulate.a = 0.0
+	toast_banner.visible = false
+	settings_overlay.visible = false
+	highscore_overlay.visible = false
+
+	var preview_card: Dictionary = EventData.get_intro_cards()[0]
+	active_card.load_card(preview_card, _portrait_textures.get(str(preview_card.get("portrait", "mucki"))))
+	active_card.interactable = false
+	_update_hint_buttons(preview_card)
+
+	title_overlay.visible = true
+	gameover_overlay.visible = false
+	danger_vignette.modulate.a = 0.0
+	_apply_season_atmosphere(EventData.SEASONS[0], false)
+
+
+func _process(delta: float) -> void:
+	var modal_open := settings_overlay.visible or highscore_overlay.visible
+	if _state == GameState.PLAYING and _has_danger and not modal_open:
+		_danger_pulse_time += delta * 3.6
+		var pulse := 0.5 + 0.5 * sin(_danger_pulse_time)
+		danger_vignette.modulate.a = 0.14 + pulse * 0.24
+	else:
+		danger_vignette.modulate.a = lerpf(danger_vignette.modulate.a, 0.0, minf(1.0, delta * 5.0))
+
+
+func _load_assets() -> void:
+	for key in STAT_ICON_PATHS.keys():
+		_icon_textures[key] = load(STAT_ICON_PATHS[key]) as Texture2D
+
+	for portrait_key in EventData.PORTRAIT_PATHS.keys():
+		var path: String = EventData.PORTRAIT_PATHS[portrait_key]
+		if ResourceLoader.exists(path):
+			_portrait_textures[portrait_key] = load(path) as Texture2D
+
+	_particle_soft_tex = load(PARTICLE_SOFT_PATH) as Texture2D
+	_particle_leaf_tex = load(PARTICLE_LEAF_PATH) as Texture2D
+
+	if ResourceLoader.exists(BACKDROP_PATH):
+		bg_artwork.texture = load(BACKDROP_PATH) as Texture2D
+
+
+func _build_card_database() -> void:
+	_all_cards = EventData.get_all_cards()
+	_milestones = EventData.get_milestone_cards()
+	_cards_by_id.clear()
+	for card in _all_cards:
+		_cards_by_id[str(card["id"])] = card
+	_intros_by_id.clear()
+	for intro in EventData.get_intro_cards():
+		_intros_by_id[str(intro["id"])] = intro
+	for day_key in _milestones.keys():
+		var mc: Dictionary = _milestones[day_key]
+		_cards_by_id[str(mc["id"])] = mc
+
+
+func _setup_stat_meters() -> void:
+	var meter_scene := load("res://scenes/StatMeter.tscn") as PackedScene
+	for child in stats_row.get_children():
+		child.queue_free()
+	_stat_meters.clear()
+
+	for key in EventData.STAT_ORDER:
+		var meter := meter_scene.instantiate() as StatMeter
+		stats_row.add_child(meter)
+		meter.setup(key, EventData.STAT_LABELS[key], _icon_textures[key], _particle_soft_tex)
+		meter.set_value(50.0, false)
+		_stat_meters[key] = meter
+
+
+func _connect_signals() -> void:
+	deck_area.resized.connect(_layout_deck)
+	active_card.preview_changed.connect(_on_card_preview_changed)
+	active_card.drag_progress_changed.connect(_on_card_drag_progress)
+	active_card.swiped.connect(_on_card_swiped)
+
+	settings_button.pressed.connect(_open_settings)
+	play_button.pressed.connect(_start_new_game)
+	title_load_button.pressed.connect(_load_run_state)
+	title_highscore_button.pressed.connect(func() -> void: _open_highscores(false))
+	retry_button.pressed.connect(_start_new_game)
+	go_highscore_button.pressed.connect(func() -> void: _open_highscores(false))
+
+	left_hint_btn.pressed.connect(func() -> void: _trigger_button_choice(-1))
+	right_hint_btn.pressed.connect(func() -> void: _trigger_button_choice(1))
+
+	# Settings-Aktionen
+	sound_toggle_btn.pressed.connect(_toggle_sound)
+	volume_slider.value_changed.connect(_on_volume_changed)
+	volume_slider.drag_ended.connect(_on_volume_drag_ended)
+	save_game_btn.pressed.connect(_save_run_state)
+	load_game_btn.pressed.connect(_load_run_state)
+	settings_highscore_btn.pressed.connect(func() -> void: _open_highscores(true))
+	settings_restart_btn.pressed.connect(_on_settings_restart)
+	settings_close_btn.pressed.connect(_close_settings)
+
+	# Highscore-Aktionen
+	highscore_close_btn.pressed.connect(_close_highscores)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var ke := event as InputEventKey
+		if ke.keycode == KEY_ESCAPE:
+			if highscore_overlay.visible:
+				_close_highscores()
+			elif settings_overlay.visible:
+				_close_settings()
+			return
+		if settings_overlay.visible or highscore_overlay.visible:
+			return
+		if _state != GameState.PLAYING or not active_card.interactable:
+			return
+		if ke.keycode == KEY_LEFT or ke.keycode == KEY_A:
+			_trigger_button_choice(-1)
+		elif ke.keycode == KEY_RIGHT or ke.keycode == KEY_D:
+			_trigger_button_choice(1)
+
+
+func _layout_deck() -> void:
+	var area_size := deck_area.size
+	if area_size.x <= 1.0 or area_size.y <= 1.0:
+		return
+
+	var fit_scale := minf(1.0, minf((area_size.x - 40.0) / CARD_SIZE.x, (area_size.y - 36.0) / CARD_SIZE.y))
+	_fit_scale = maxf(0.6, fit_scale)
+
+	var center := (area_size - CARD_SIZE) * 0.5
+	_card_rest_pos = center
+
+	active_card.size = CARD_SIZE
+	active_card.set_rest_position(_card_rest_pos)
+	active_card.set_base_scale(_fit_scale)
+
+	back_card.size = CARD_SIZE
+	back_card.pivot_offset = CARD_SIZE * 0.5
+	back_card.position = _card_rest_pos + BACK_CARD_OFFSET * _fit_scale
+	back_card.scale = Vector2(BACK_CARD_SCALE * _fit_scale, BACK_CARD_SCALE * _fit_scale)
+
+
+# --- Einstellungen, Speichern/Laden & Highscore-Liste ---
+
+func _open_settings() -> void:
+	sound_fx.play("tick")
+	_sync_sound_ui()
+	_update_save_buttons()
+	active_card.interactable = false
+	settings_overlay.visible = true
+	highscore_overlay.visible = false
+
+
+func _close_settings() -> void:
+	sound_fx.play("tick")
+	settings_overlay.visible = false
+	if _state == GameState.PLAYING and not highscore_overlay.visible:
+		active_card.interactable = true
+
+
+func _on_settings_restart() -> void:
+	settings_overlay.visible = false
+	highscore_overlay.visible = false
+	_start_new_game()
+
+
+func _open_highscores(from_settings: bool) -> void:
+	sound_fx.play("tick")
+	_return_to_settings_from_hs = from_settings
+	if from_settings:
+		settings_overlay.visible = false
+	active_card.interactable = false
+	_rebuild_highscore_list()
+	highscore_overlay.visible = true
+
+
+func _close_highscores() -> void:
+	sound_fx.play("tick")
+	highscore_overlay.visible = false
+	if _return_to_settings_from_hs:
+		_return_to_settings_from_hs = false
+		_update_save_buttons()
+		settings_overlay.visible = true
+	elif _state == GameState.PLAYING:
+		active_card.interactable = true
+
+
+func _rebuild_highscore_list() -> void:
+	for child in highscore_list.get_children():
+		child.queue_free()
+
+	if _highscores.is_empty():
+		var empty_lbl := Label.new()
+		empty_lbl.text = "Noch keine abgeschlossenen Läufe.\nWische los und setze den ersten Rekord!"
+		empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		empty_lbl.add_theme_color_override("font_color", Color("5B3B24"))
+		empty_lbl.add_theme_font_size_override("font_size", 21)
+		highscore_list.add_child(empty_lbl)
+	else:
+		for i in range(_highscores.size()):
+			var entry: Dictionary = _highscores[i]
+			var row_panel := PanelContainer.new()
+			var style := StyleBoxFlat.new()
+			style.bg_color = Color("F5E8C8") if i == 0 else Color("EFE2C7")
+			style.border_color = Color("C89D3C") if i == 0 else Color("B69772")
+			style.border_width_left = 3
+			style.border_width_top = 2
+			style.border_width_right = 3
+			style.border_width_bottom = 2
+			style.corner_radius_top_left = 14
+			style.corner_radius_top_right = 14
+			style.corner_radius_bottom_right = 14
+			style.corner_radius_bottom_left = 14
+			style.content_margin_left = 16.0
+			style.content_margin_top = 10.0
+			style.content_margin_right = 16.0
+			style.content_margin_bottom = 10.0
+			row_panel.add_theme_stylebox_override("panel", style)
+
+			var hbox := HBoxContainer.new()
+			hbox.add_theme_constant_override("separation", 12)
+			row_panel.add_child(hbox)
+
+			var rank_lbl := Label.new()
+			rank_lbl.text = "#%d" % (i + 1)
+			rank_lbl.custom_minimum_size = Vector2(44, 0)
+			rank_lbl.add_theme_font_size_override("font_size", 23)
+			rank_lbl.add_theme_color_override("font_color", Color("8C5E14") if i == 0 else Color("6B492C"))
+			hbox.add_child(rank_lbl)
+
+			var info_col := VBoxContainer.new()
+			info_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			info_col.add_theme_constant_override("separation", 2)
+			hbox.add_child(info_col)
+
+			var end_lbl := Label.new()
+			end_lbl.text = str(entry.get("ending", "Lauf beendet"))
+			end_lbl.add_theme_font_size_override("font_size", 19)
+			end_lbl.add_theme_color_override("font_color", Color("3D2312"))
+			end_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			info_col.add_child(end_lbl)
+
+			var sub_lbl := Label.new()
+			sub_lbl.text = str(entry.get("season", "Frühling"))
+			sub_lbl.add_theme_font_size_override("font_size", 15)
+			sub_lbl.add_theme_color_override("font_color", Color("7A573B"))
+			info_col.add_child(sub_lbl)
+
+			var d := int(entry.get("days", 0))
+			var score_lbl := Label.new()
+			score_lbl.text = "%d %s" % [d, "Tag" if d == 1 else "Tage"]
+			score_lbl.add_theme_font_size_override("font_size", 22)
+			score_lbl.add_theme_color_override("font_color", Color("2D5A36"))
+			score_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			hbox.add_child(score_lbl)
+
+			highscore_list.add_child(row_panel)
+
+	highscore_endings_label.text = "Enden entdeckt: %d / 8" % _unlocked_endings.size()
+
+
+func _toggle_sound() -> void:
+	_sound_enabled = not _sound_enabled
+	sound_fx.enabled = _sound_enabled
+	_sync_sound_ui()
+	if _sound_enabled:
+		sound_fx.play("tick")
+	_save_data()
+
+
+func _on_volume_changed(val: float) -> void:
+	_sound_volume = clampf(val / 100.0, 0.0, 1.0)
+	sound_fx.set_volume(_sound_volume)
+	volume_label.text = "%d%%" % roundi(_sound_volume * 100.0)
+
+
+func _on_volume_drag_ended(_changed: bool) -> void:
+	_save_data()
+	sound_fx.play("tick")
+
+
+func _sync_sound_ui() -> void:
+	sound_toggle_btn.text = "AN" if _sound_enabled else "AUS"
+	var style := sound_toggle_btn.get_theme_stylebox("normal")
+	if style is StyleBoxFlat:
+		var dup := (style as StyleBoxFlat).duplicate() as StyleBoxFlat
+		dup.bg_color = Color("32693D") if _sound_enabled else Color("8A352A")
+		sound_toggle_btn.add_theme_stylebox_override("normal", dup)
+		sound_toggle_btn.add_theme_stylebox_override("hover", dup)
+		sound_toggle_btn.add_theme_stylebox_override("pressed", dup)
+	volume_slider.set_value_no_signal(_sound_volume * 100.0)
+	volume_label.text = "%d%%" % roundi(_sound_volume * 100.0)
+
+
+func _update_save_buttons() -> void:
+	save_game_btn.disabled = (_state != GameState.PLAYING)
+	var summary := _get_run_save_summary()
+	var has_save := summary != ""
+	load_game_btn.disabled = not has_save
+	title_load_button.disabled = not has_save
+	if has_save:
+		save_status_label.text = "Speicherstand: %s" % summary
+	else:
+		save_status_label.text = "Noch kein Spielstand gespeichert."
+
+
+func _get_run_save_summary() -> String:
+	var cfg := ConfigFile.new()
+	if cfg.load(RUN_SAVE_PATH) != OK:
+		return ""
+	var saved_day := int(cfg.get_value("run", "day", 0))
+	if saved_day <= 0:
+		return ""
+	var season := str(cfg.get_value("run", "season", EventData.SEASONS[0]))
+	return "Tag %d · %s" % [saved_day, season]
+
+
+func _save_run_state() -> void:
+	if _state != GameState.PLAYING:
+		return
+	var cfg := ConfigFile.new()
+	var deck_ids: Array[String] = []
+	for c in _deck_bag:
+		deck_ids.append(str(c["id"]))
+
+	cfg.set_value("run", "day", _day)
+	cfg.set_value("run", "season", _get_current_season())
+	cfg.set_value("run", "stats", _stats)
+	cfg.set_value("run", "current_card_id", str(_current_card.get("id", "")))
+	cfg.set_value("run", "last_card_id", _last_card_id)
+	cfg.set_value("run", "last_speaker", _last_speaker)
+	cfg.set_value("run", "mood", _current_mood)
+	cfg.set_value("run", "mood_days_left", _mood_days_left)
+	cfg.set_value("run", "followup_queue", _followup_queue)
+	cfg.set_value("run", "recent_crisis_day", _recent_crisis_day)
+	cfg.set_value("run", "deck_ids", deck_ids)
+	cfg.set_value("run", "nudge_shown", _nudge_shown)
+
+	var err := cfg.save(RUN_SAVE_PATH)
+	if err == OK:
+		sound_fx.play("good")
+		_update_save_buttons()
+		_show_toast("Spielstand gespeichert (Tag %d)!" % _day, true)
+	else:
+		sound_fx.play("bad")
+		_show_toast("Speichern fehlgeschlagen.", false)
+
+
+func _load_run_state() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(RUN_SAVE_PATH) != OK:
+		_show_toast("Kein Spielstand gefunden.", false)
+		return
+
+	_day = maxi(1, int(cfg.get_value("run", "day", 1)))
+	var loaded_stats: Dictionary = cfg.get_value("run", "stats", {})
+	_has_danger = false
+	for key in EventData.STAT_ORDER:
+		var val := clampi(int(loaded_stats.get(key, 50)), 0, 100)
+		_stats[key] = val
+		if val <= 18 or val >= 82:
+			_has_danger = true
+		var meter: StatMeter = _stat_meters[key]
+		meter.set_danger_highlight(false)
+		meter.set_preview_strength(0)
+		meter.set_value(float(val), false)
+
+	_last_card_id = str(cfg.get_value("run", "last_card_id", ""))
+	_last_speaker = str(cfg.get_value("run", "last_speaker", ""))
+	_mood_days_left = int(cfg.get_value("run", "mood_days_left", 4))
+	_set_mood(str(cfg.get_value("run", "mood", EventData.MOOD_FRECH)))
+	_nudge_shown = bool(cfg.get_value("run", "nudge_shown", true))
+
+	_followup_queue.clear()
+	var loaded_fq: Array = cfg.get_value("run", "followup_queue", [])
+	for item in loaded_fq:
+		if item is Dictionary:
+			_followup_queue.append(item)
+
+	_recent_crisis_day = cfg.get_value("run", "recent_crisis_day", {})
+
+	_deck_bag.clear()
+	var saved_deck_ids: Array = cfg.get_value("run", "deck_ids", [])
+	for cid_var in saved_deck_ids:
+		var cid := str(cid_var)
+		if _cards_by_id.has(cid):
+			_deck_bag.append(_cards_by_id[cid])
+
+	var current_id := str(cfg.get_value("run", "current_card_id", ""))
+	var card_to_show: Dictionary = {}
+	if _cards_by_id.has(current_id):
+		card_to_show = _cards_by_id[current_id]
+	elif _intros_by_id.has(current_id):
+		card_to_show = _intros_by_id[current_id]
+	else:
+		card_to_show = _pick_next_card()
+
+	settings_overlay.visible = false
+	highscore_overlay.visible = false
+	title_overlay.visible = false
+	gameover_overlay.visible = false
+
+	_update_day_label()
+	_apply_season_atmosphere(_get_current_season(), true)
+	_show_card(card_to_show, false)
+	sound_fx.play("luck")
+	_show_toast("Tag %d geladen!" % _day, true)
+
+
+# --- Spielablauf ---
+
+func _start_new_game() -> void:
+	sound_fx.play("start")
+	title_overlay.visible = false
+	gameover_overlay.visible = false
+	settings_overlay.visible = false
+	highscore_overlay.visible = false
+	toast_banner.visible = false
+
+	_day = 1
+	_last_card_id = ""
+	_last_speaker = ""
+	_followup_queue.clear()
+	_recent_crisis_day.clear()
+	_deck_bag.clear()
+	_has_danger = false
+	_danger_pulse_time = 0.0
+	_mood_days_left = 4
+	_set_mood(EventData.MOOD_FRECH)
+
+	for key in EventData.STAT_ORDER:
+		_stats[key] = 50
+		var meter: StatMeter = _stat_meters[key]
+		meter.set_danger_highlight(false)
+		meter.set_preview_strength(0)
+		meter.set_value(50.0, false)
+
+	_update_day_label()
+	_apply_season_atmosphere(_get_current_season(), true)
+
+	var intros := EventData.get_intro_cards()
+	var start_card: Dictionary = intros[randi() % intros.size()]
+	_state = GameState.PLAYING
+	_show_card(start_card, false)
+
+	if not _nudge_shown:
+		_nudge_shown = true
+		active_card.play_nudge_hint()
+
+
+func _show_card(card: Dictionary, from_back: bool) -> void:
+	_current_card = card
+	_last_card_id = str(card.get("id", ""))
+	_last_speaker = str(card.get("speaker", ""))
+
+	var portrait_key := str(card.get("portrait", "event"))
+	var tex: Texture2D = _portrait_textures.get(portrait_key, _portrait_textures.get("event"))
+
+	active_card.load_card(card, tex)
+	_update_hint_buttons(card)
+	_reset_hint_highlights()
+
+	if from_back:
+		active_card.play_enter_animation(_card_rest_pos + BACK_CARD_OFFSET * _fit_scale, BACK_CARD_SCALE)
+	else:
+		active_card.play_enter_animation(_card_rest_pos + Vector2(0.0, 28.0 * _fit_scale), 0.96)
+
+	if bool(card.get("is_milestone", false)):
+		sound_fx.play("milestone")
+
+	active_card.interactable = true
+	_state = GameState.PLAYING
+
+
+func _trigger_button_choice(direction: int) -> void:
+	if _state != GameState.PLAYING or not active_card.interactable:
+		return
+	active_card.commit_swipe(direction)
+
+
+func _on_card_preview_changed(direction: int) -> void:
+	if direction != 0 and _state == GameState.PLAYING:
+		sound_fx.play("tick")
+
+	var effects := {}
+	var random_key := "random_left" if direction < 0 else "random_right"
+	if direction != 0 and _current_card.has(random_key):
+		for key in EventData.STAT_ORDER:
+			(_stat_meters[key] as StatMeter).set_preview_strength(10)
+		return
+
+	if direction < 0:
+		effects = _current_card.get("left_effects", {})
+	elif direction > 0:
+		effects = _current_card.get("right_effects", {})
+
+	for key in EventData.STAT_ORDER:
+		var delta_val := absi(int(effects.get(key, 0)))
+		var meter: StatMeter = _stat_meters[key]
+		meter.set_preview_strength(delta_val)
+
+
+func _on_card_drag_progress(progress: float) -> void:
+	var mag := clampf(absf(progress), 0.0, 1.0)
+	back_card.position = _card_rest_pos + (BACK_CARD_OFFSET * _fit_scale).lerp(Vector2.ZERO, mag)
+	var s := lerpf(BACK_CARD_SCALE, 0.99, mag) * _fit_scale
+	back_card.scale = Vector2(s, s)
+
+	left_hint_btn.modulate = Color(1, 1, 1, 1.0 if progress <= -0.15 else 0.72)
+	right_hint_btn.modulate = Color(1, 1, 1, 1.0 if progress >= 0.15 else 0.72)
+
+
+func _on_card_swiped(direction: int) -> void:
+	if _state != GameState.PLAYING:
+		return
+	_state = GameState.RESOLVING
+	sound_fx.play("swipe")
+
+	var is_left := direction < 0
+	var effects_key := "left_effects" if is_left else "right_effects"
+	var random_key := "random_left" if is_left else "random_right"
+	var chain_key := "chain_left" if is_left else "chain_right"
+	var mood_key := "mood_left" if is_left else "mood_right"
+
+	var effects: Dictionary = {}
+	var toast_msg := ""
+	var was_random := false
+
+	if _current_card.has(random_key):
+		was_random = true
+		var outcome := _roll_random_outcome(_current_card[random_key])
+		effects = outcome.get("effects", {})
+		toast_msg = str(outcome.get("toast", ""))
+	else:
+		effects = _current_card.get(effects_key, {})
+
+	if _current_card.has(chain_key):
+		var chain: Dictionary = _current_card[chain_key]
+		_followup_queue.append({
+			"id": str(chain["id"]),
+			"due_day": _day + int(chain.get("delay", 2)),
+		})
+
+	if _current_card.has(mood_key):
+		_set_mood(str(_current_card[mood_key]))
+		_mood_days_left = randi_range(3, 5)
+	else:
+		_mood_days_left -= 1
+		if _mood_days_left <= 0:
+			_cycle_random_mood()
+
+	var net_delta := 0
+	for key in EventData.STAT_ORDER:
+		var d := int(effects.get(key, 0))
+		net_delta += d
+		if d != 0:
+			_stats[key] = clampi(int(_stats[key]) + d, 0, 100)
+			(_stat_meters[key] as StatMeter).set_value(float(_stats[key]), true)
+
+	for key in EventData.STAT_ORDER:
+		(_stat_meters[key] as StatMeter).set_preview_strength(0)
+
+	if toast_msg != "":
+		_show_toast(toast_msg, net_delta >= 0)
+
+	var losing_stat := ""
+	var losing_side := ""
+	_has_danger = false
+	for key in EventData.STAT_ORDER:
+		var val := int(_stats[key])
+		if val <= 18 or val >= 82:
+			_has_danger = true
+		if val <= 0:
+			losing_stat = key
+			losing_side = "low"
+			break
+		if val >= 100:
+			losing_stat = key
+			losing_side = "high"
+			break
+
+	if losing_stat != "":
+		var timer := get_tree().create_timer(0.45)
+		timer.timeout.connect(func() -> void: _show_game_over(losing_stat, losing_side))
+		return
+
+	if was_random:
+		sound_fx.play("luck" if net_delta >= 0 else "bad")
+	elif net_delta > 0:
+		sound_fx.play("good")
+	elif net_delta < 0:
+		sound_fx.play("bad")
+
+	_day += 1
+	_update_day_label()
+	_apply_season_atmosphere(_get_current_season(), true)
+
+	var next_card := _pick_next_card()
+	_show_card(next_card, true)
+
+
+func _roll_random_outcome(outcomes: Array) -> Dictionary:
+	var roll := randf()
+	var acc := 0.0
+	for entry in outcomes:
+		var dict: Dictionary = entry
+		acc += float(dict.get("chance", 0.5))
+		if roll <= acc:
+			return dict
+	return outcomes[outcomes.size() - 1]
+
+
+func _show_toast(text: String, positive: bool) -> void:
+	if _toast_tween and _toast_tween.is_valid():
+		_toast_tween.kill()
+
+	toast_label.text = text
+	var style := toast_banner.get_theme_stylebox("panel")
+	if style is StyleBoxFlat:
+		var dup := (style as StyleBoxFlat).duplicate() as StyleBoxFlat
+		dup.bg_color = Color("2D5A36") if positive else Color("8C2D22")
+		toast_banner.add_theme_stylebox_override("panel", dup)
+
+	toast_banner.visible = true
+	toast_banner.modulate.a = 0.0
+	_toast_tween = create_tween()
+	_toast_tween.tween_property(toast_banner, "modulate:a", 1.0, 0.16)
+	_toast_tween.tween_interval(1.9)
+	_toast_tween.tween_property(toast_banner, "modulate:a", 0.0, 0.32)
+	_toast_tween.tween_callback(func() -> void: toast_banner.visible = false)
+
+
+func _pick_next_card() -> Dictionary:
+	if _milestones.has(_day):
+		return _milestones[_day]
+
+	for i in range(_followup_queue.size()):
+		var entry: Dictionary = _followup_queue[i]
+		if int(entry["due_day"]) <= _day:
+			var cid := str(entry["id"])
+			_followup_queue.remove_at(i)
+			if _cards_by_id.has(cid):
+				return _cards_by_id[cid]
+
+	var crisis_candidates: Array[Dictionary] = []
+	for card in _all_cards:
+		if not card.has("requires_stat"):
+			continue
+		var cid := str(card["id"])
+		if int(_recent_crisis_day.get(cid, -99)) + 5 > _day:
+			continue
+		if _matches_stat_requirement(card["requires_stat"]):
+			crisis_candidates.append(card)
+	if not crisis_candidates.is_empty() and randf() < 0.48:
+		var chosen: Dictionary = crisis_candidates[randi() % crisis_candidates.size()]
+		_recent_crisis_day[str(chosen["id"])] = _day
+		return chosen
+
+	var season := _get_current_season()
+	if _deck_bag.is_empty():
+		_refill_deck_bag(season)
+
+	var preferred_portrait := ""
+	if _current_mood == EventData.MOOD_KRAWALL:
+		preferred_portrait = "mucki_evil"
+	elif _current_mood == EventData.MOOD_HARMLOS:
+		preferred_portrait = "mucki"
+
+	if preferred_portrait != "" and randf() < 0.45:
+		for i in range(_deck_bag.size()):
+			var c: Dictionary = _deck_bag[i]
+			if _is_card_valid_for_season(c, season) and str(c.get("portrait", "")) == preferred_portrait and str(c.get("speaker", "")) != _last_speaker:
+				_deck_bag.remove_at(i)
+				return c
+
+	for i in range(_deck_bag.size()):
+		var candidate: Dictionary = _deck_bag[i]
+		if _is_card_valid_for_season(candidate, season) and str(candidate["id"]) != _last_card_id and str(candidate.get("speaker", "")) != _last_speaker:
+			_deck_bag.remove_at(i)
+			return candidate
+
+	_refill_deck_bag(season)
+	for i in range(_deck_bag.size()):
+		if str(_deck_bag[i]["id"]) != _last_card_id:
+			var picked: Dictionary = _deck_bag[i]
+			_deck_bag.remove_at(i)
+			return picked
+	var fallback: Dictionary = _deck_bag.pop_front()
+	return fallback
+
+
+func _matches_stat_requirement(req: Dictionary) -> bool:
+	var key := str(req.get("stat", ""))
+	if not _stats.has(key):
+		return false
+	var val := int(_stats[key])
+	if req.has("min") and val < int(req["min"]):
+		return false
+	if req.has("max") and val > int(req["max"]):
+		return false
+	return true
+
+
+func _refill_deck_bag(season: String) -> void:
+	_deck_bag.clear()
+	for card in _all_cards:
+		if bool(card.get("is_followup", false)):
+			continue
+		if card.has("requires_stat"):
+			continue
+		if _is_card_valid_for_season(card, season):
+			_deck_bag.append(card)
+	_deck_bag.shuffle()
+
+
+func _is_card_valid_for_season(card: Dictionary, season: String) -> bool:
+	if not card.has("seasons"):
+		return true
+	var allowed: Array = card["seasons"]
+	return allowed.is_empty() or allowed.has(season)
+
+
+func _set_mood(mood_key: String) -> void:
+	if not EventData.MOOD_INFO.has(mood_key):
+		return
+	_current_mood = mood_key
+	var info: Dictionary = EventData.MOOD_INFO[mood_key]
+	mood_label.text = str(info["label"])
+
+	var style := mood_pill.get_theme_stylebox("panel")
+	if style is StyleBoxFlat:
+		var dup := (style as StyleBoxFlat).duplicate() as StyleBoxFlat
+		dup.bg_color = info["color"]
+		mood_pill.add_theme_stylebox_override("panel", dup)
+
+
+func _cycle_random_mood() -> void:
+	var options: Array[String] = []
+	for m in EventData.MOOD_ORDER:
+		if m != _current_mood:
+			options.append(m)
+	_set_mood(options[randi() % options.size()])
+	_mood_days_left = randi_range(3, 5)
+
+
+func _get_current_season() -> String:
+	var idx := floori(float(_day - 1) / float(DAYS_PER_SEASON)) % EventData.SEASONS.size()
+	return EventData.SEASONS[idx]
+
+
+func _update_day_label() -> void:
+	var season := _get_current_season()
+	day_label.text = "Tag %d · %s" % [_day, season]
+	best_label.text = "Rekord: %d" % _best_days
+
+
+func _update_hint_buttons(card: Dictionary) -> void:
+	left_hint_btn.text = "←  %s" % str(card.get("left_label", "Links"))
+	right_hint_btn.text = "%s  →" % str(card.get("right_label", "Rechts"))
+
+
+func _reset_hint_highlights() -> void:
+	left_hint_btn.modulate = Color(1, 1, 1, 0.9)
+	right_hint_btn.modulate = Color(1, 1, 1, 0.9)
+
+
+func _apply_season_atmosphere(season: String, animate: bool) -> void:
+	if season == _current_season_applied:
+		return
+	_current_season_applied = season
+
+	var target_color: Color = SEASON_TINTS.get(season, Color("F4F8EA"))
+	if animate:
+		var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(bg_artwork, "modulate", target_color, 1.4)
+	else:
+		bg_artwork.modulate = target_color
+
+	var preset: Dictionary = SEASON_PARTICLES.get(season, SEASON_PARTICLES["Frühling"])
+	var ptex: Texture2D = _particle_leaf_tex if str(preset["tex"]) == "leaf" else _particle_soft_tex
+	seasonal_particles.texture = ptex
+	seasonal_particles.color = preset["color"]
+	seasonal_particles.gravity = preset["gravity"]
+	seasonal_particles.initial_velocity_min = float(preset["vel_min"])
+	seasonal_particles.initial_velocity_max = float(preset["vel_max"])
+	seasonal_particles.scale_amount_min = float(preset["scale_min"])
+	seasonal_particles.scale_amount_max = float(preset["scale_max"])
+	seasonal_particles.amount = int(preset["amount"])
+
+
+func _show_game_over(stat_key: String, side: String) -> void:
+	_state = GameState.GAME_OVER
+	_has_danger = false
+	sound_fx.play("gameover")
+
+	(_stat_meters[stat_key] as StatMeter).set_danger_highlight(true)
+
+	var ending: Dictionary = EventData.ENDINGS[stat_key][side]
+	var ending_id := "%s_%s" % [stat_key, side]
+	var is_new_ending := not _unlocked_endings.has(ending_id)
+	if is_new_ending:
+		_unlocked_endings.append(ending_id)
+
+	gameover_stat_icon.texture = _icon_textures[stat_key]
+	var stat_name := str(EventData.STAT_LABELS[stat_key]).to_upper()
+	gameover_reason_badge.text = "%s: %s" % [stat_name, "AUF 0" if side == "low" else "ÜBERLAUFEN"]
+	gameover_title.text = str(ending["title"])
+	gameover_text.text = str(ending["text"])
+
+	var survived := _day
+	var is_new_record := survived > _best_days
+	if is_new_record:
+		_best_days = survived
+		best_label.text = "Rekord: %d" % _best_days
+
+	_record_highscore(survived, _get_current_season(), str(ending["title"]))
+	_save_data()
+	_update_title_best()
+
+	var tag_word := "Tag" if survived == 1 else "Tage"
+	gameover_score.text = "Du hast den Hof %d %s geleitet." % [survived, tag_word]
+	gameover_record_badge.visible = is_new_record or is_new_ending
+	if is_new_record and is_new_ending:
+		gameover_record_badge.text = "NEUER REKORD & NEUES ENDE!"
+	elif is_new_record:
+		gameover_record_badge.text = "NEUER REKORD!"
+	elif is_new_ending:
+		gameover_record_badge.text = "NEUES ENDE ENTDECKT!"
+
+	gameover_endings_label.text = "Enden entdeckt: %d / 8" % _unlocked_endings.size()
+
+	gameover_overlay.modulate.a = 0.0
+	gameover_overlay.visible = true
+	var tw := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(gameover_overlay, "modulate:a", 1.0, 0.28)
+
+
+func _record_highscore(days_val: int, season: String, ending_title: String) -> void:
+	_highscores.append({
+		"days": days_val,
+		"season": season,
+		"ending": ending_title,
+	})
+	_highscores.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a.get("days", 0)) > int(b.get("days", 0))
+	)
+	if _highscores.size() > MAX_HIGHSCORES:
+		_highscores.resize(MAX_HIGHSCORES)
+
+
+func _update_title_best() -> void:
+	if _best_days > 0 or not _unlocked_endings.is_empty():
+		var word := "Tag" if _best_days == 1 else "Tagen"
+		title_best_label.text = "Rekord: %d %s  ·  Enden: %d/8" % [_best_days, word, _unlocked_endings.size()]
+		title_best_label.visible = true
+	else:
+		title_best_label.visible = false
+
+
+func _load_save() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) == OK:
+		_best_days = int(cfg.get_value("progress", "best_days", 0))
+		var saved_endings: Array = cfg.get_value("progress", "endings", [])
+		_unlocked_endings.clear()
+		for e in saved_endings:
+			var eid := str(e)
+			if not _unlocked_endings.has(eid):
+				_unlocked_endings.append(eid)
+
+		_highscores.clear()
+		var saved_hs: Array = cfg.get_value("progress", "highscores", [])
+		for h in saved_hs:
+			if h is Dictionary:
+				_highscores.append(h)
+		# Migration älterer Speicherstände ohne Liste
+		if _highscores.is_empty() and _best_days > 0:
+			_highscores.append({"days": _best_days, "season": "Frühling", "ending": "Bisheriger Rekord"})
+
+		_sound_enabled = bool(cfg.get_value("settings", "sound_enabled", true))
+		_sound_volume = clampf(float(cfg.get_value("settings", "sound_volume", 0.8)), 0.0, 1.0)
+
+	sound_fx.enabled = _sound_enabled
+	sound_fx.set_volume(_sound_volume)
+
+
+func _save_data() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("progress", "best_days", _best_days)
+	cfg.set_value("progress", "endings", _unlocked_endings)
+	cfg.set_value("progress", "highscores", _highscores)
+	cfg.set_value("settings", "sound_enabled", _sound_enabled)
+	cfg.set_value("settings", "sound_volume", _sound_volume)
+	cfg.save(SAVE_PATH)

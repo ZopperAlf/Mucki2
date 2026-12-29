@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Soft petal / leaf silhouette tinted by seasonal particle color -->
+  <path d="M32 6 C48 14, 56 32, 32 58 C8 32, 16 14, 32 6 Z" fill="#FFFFFF"/>
+  <path d="M32 14 L32 48" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>
+</svg>

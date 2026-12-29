@@ -1,0 +1,116 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/stat_meter.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dot"]
+bg_color = Color(1, 0.96, 0.85, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.15, 0.08, 0.03, 0.4)
+shadow_size = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_medallion"]
+bg_color = Color(0.21, 0.12, 0.07, 0.72)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.86, 0.72, 0.45, 0.65)
+corner_radius_top_left = 44
+corner_radius_top_right = 44
+corner_radius_bottom_right = 44
+corner_radius_bottom_left = 44
+shadow_color = Color(0.08, 0.04, 0.02, 0.35)
+shadow_size = 4
+
+[node name="StatMeter" type="VBoxContainer"]
+custom_minimum_size = Vector2(102, 138)
+alignment = 1
+theme_override_constants/separation = 5
+script = ExtResource("1_script")
+
+[node name="PreviewSlot" type="Control" parent="."]
+custom_minimum_size = Vector2(82, 20)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="PreviewDot" type="Panel" parent="PreviewSlot"]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 1.0
+offset_right = 50.0
+offset_bottom = 19.0
+pivot_offset = Vector2(9, 9)
+theme_override_styles/panel = SubResource("StyleBoxFlat_dot")
+
+[node name="Medallion" type="Panel" parent="."]
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+size_flags_horizontal = 4
+pivot_offset = Vector2(42, 42)
+theme_override_styles/panel = SubResource("StyleBoxFlat_medallion")
+
+[node name="IconFrame" type="Control" parent="Medallion"]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 11.0
+offset_right = 73.0
+offset_bottom = 73.0
+
+[node name="BgIcon" type="TextureRect" parent="Medallion/IconFrame"]
+layout_mode = 0
+offset_right = 62.0
+offset_bottom = 62.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FillClip" type="Control" parent="Medallion/IconFrame"]
+clip_contents = true
+layout_mode = 0
+offset_top = 31.0
+offset_right = 62.0
+offset_bottom = 62.0
+
+[node name="FgIcon" type="TextureRect" parent="Medallion/IconFrame/FillClip"]
+layout_mode = 0
+offset_top = -31.0
+offset_right = 62.0
+offset_bottom = 31.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BurstParticles" type="CPUParticles2D" parent="Medallion"]
+position = Vector2(42, 42)
+emitting = false
+amount = 8
+lifetime = 0.55
+one_shot = true
+explosiveness = 0.9
+spread = 180.0
+gravity = Vector2(0, 120)
+initial_velocity_min = 45.0
+initial_velocity_max = 95.0
+scale_amount_min = 0.14
+scale_amount_max = 0.28
+color = Color(0.53, 0.88, 0.54, 1)
+
+[node name="MiniBarBg" type="ColorRect" parent="."]
+custom_minimum_size = Vector2(68, 5)
+layout_mode = 2
+size_flags_horizontal = 4
+color = Color(0.18, 0.1, 0.05, 0.55)
+
+[node name="MiniBarFill" type="ColorRect" parent="MiniBarBg"]
+layout_mode = 0
+offset_right = 34.0
+offset_bottom = 5.0
+color = Color(0.99, 0.95, 0.86, 1)
+
+[node name="NameLabel" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.94, 0.83, 0.95)
+theme_override_font_sizes/font_size = 18
+text = "Wohl"
+horizontal_alignment = 1
