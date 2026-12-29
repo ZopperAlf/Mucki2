@@ -690,7 +690,7 @@ func _rebuild_highscore_list() -> void:
 
 	for eid in EventData.STORY_ENDINGS.keys():
 		var info: Dictionary = EventData.STORY_ENDINGS[eid]
-		var unlocked := _unlocked_endings.has(eid)
+		var unlocked: bool = _unlocked_endings.has(eid)
 
 		var row_p := PanelContainer.new()
 		var st := StyleBoxFlat.new()
@@ -1423,10 +1423,11 @@ func _show_story_ending(ending_id: String) -> void:
 
 
 func _apply_ending_badge_color(col: Color) -> void:
-	for panel_node in [gameover_icon_wrap, gameover_reason_panel]:
-		var style := panel_node.get_theme_stylebox("panel")
+	var panels: Array[Control] = [gameover_icon_wrap, gameover_reason_panel]
+	for panel_node in panels:
+		var style: StyleBox = panel_node.get_theme_stylebox("panel")
 		if style is StyleBoxFlat:
-			var dup := (style as StyleBoxFlat).duplicate() as StyleBoxFlat
+			var dup: StyleBoxFlat = (style as StyleBoxFlat).duplicate() as StyleBoxFlat
 			dup.bg_color = col
 			panel_node.add_theme_stylebox_override("panel", dup)
 
