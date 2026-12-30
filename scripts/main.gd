@@ -143,6 +143,7 @@ var _danger_pulse_time: float = 0.0
 var _has_danger: bool = false
 var _nudge_shown: bool = false
 var _family_arc_offered: bool = false
+var _showing_result_card: bool = false
 var _toast_tween: Tween
 var _return_to_settings_from_hs: bool = false
 
@@ -300,6 +301,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if ke.keycode == KEY_LEFT or ke.keycode == KEY_A:
 			_trigger_button_choice(-1)
 		elif ke.keycode == KEY_RIGHT or ke.keycode == KEY_D:
+			_trigger_button_choice(1)
+		elif _showing_result_card and (ke.keycode == KEY_SPACE or ke.keycode == KEY_ENTER):
 			_trigger_button_choice(1)
 
 
@@ -767,7 +770,7 @@ func _sync_sound_ui() -> void:
 
 
 func _update_save_buttons() -> void:
-	save_game_btn.disabled = (_state != GameState.PLAYING)
+	save_game_btn.disabled = (_state != GameState.PLAYING or _showing_result_card)
 	var summary := _get_run_save_summary()
 	var has_save := summary != ""
 	load_game_btn.disabled = not has_save
@@ -923,6 +926,7 @@ func _start_new_game() -> void:
 	_has_danger = false
 	_danger_pulse_time = 0.0
 	_family_arc_offered = false
+	_showing_result_card = false
 	_mood_days_left = randi_range(3, 5)
 	_set_mood(EventData.MOOD_ORDER[randi() % EventData.MOOD_ORDER.size()])
 
@@ -1028,6 +1032,11 @@ func _on_card_preview_changed(direction: int) -> void:
 	if direction != 0 and _state == GameState.PLAYING:
 		sound_fx.play("tick")
 
+	if _showing_result_card:
+		for key in EventData.STAT_ORDER:
+			(_stat_meters[key] as StatMeter).set_preview_strength(0)
+		return
+
 	var effects := {}
 	var ending_key := "ending_left" if direction < 0 else "ending_right"
 	if direction != 0 and _current_card.has(ending_key):
@@ -1067,6 +1076,12 @@ func _on_card_swiped(direction: int) -> void:
 	_state = GameState.RESOLVING
 	sound_fx.play("swipe")
 
+	# Ergebnis-Karte weggewischt -> weiter zum nächsten Tag!
+	if _showing_result_card:
+		_showing_result_card = false
+		_advance_to_next_day()
+		return
+
 	var is_left := direction < 0
 	var ending_key := "ending_left" if is_left else "ending_right"
 	if _current_card.has(ending_key):
@@ -1077,6 +1092,7 @@ func _on_card_swiped(direction: int) -> void:
 
 	var effects_key := "left_effects" if is_left else "right_effects"
 	var random_key := "random_left" if is_left else "random_right"
+	var result_key := "result_left" if is_left else "result_right"
 	var chain_key := "chain_left" if is_left else "chain_right"
 	var mood_key := "mood_left" if is_left else "mood_right"
 
@@ -1118,9 +1134,6 @@ func _on_card_swiped(direction: int) -> void:
 	for key in EventData.STAT_ORDER:
 		(_stat_meters[key] as StatMeter).set_preview_strength(0)
 
-	if toast_msg != "":
-		_show_toast(toast_msg, net_delta >= 0)
-
 	var losing_stat := ""
 	var losing_side := ""
 	_has_danger = false
@@ -1149,12 +1162,64 @@ func _on_card_swiped(direction: int) -> void:
 	elif net_delta < 0:
 		sound_fx.play("bad")
 
+	# Ergebnis-Karte anzeigen (bei wichtigen/lustigen Entscheidungen oder Zufalls-Karten)
+	if _current_card.has(result_key):
+		var res_info: Dictionary = _current_card[result_key]
+		_show_result_card(res_info, effects)
+		return
+	if was_random and toast_msg != "":
+		var auto_res := {
+			"title": "Glück gehabt!" if net_delta >= 0 else "Oh nein!",
+			"text": toast_msg,
+			"portrait": str(_current_card.get("portrait", "mucki")),
+		}
+		_show_result_card(auto_res, effects)
+		return
+
+	_advance_to_next_day()
+
+
+func _show_result_card(res_info: Dictionary, effects: Dictionary) -> void:
+	_showing_result_card = true
+	var summary := _format_effects_summary(effects)
+	var res_card := {
+		"id": str(_current_card.get("id", "res")) + "_result",
+		"speaker": str(res_info.get("title", "Ergebnis")),
+		"portrait": str(res_info.get("portrait", _current_card.get("portrait", "mucki"))),
+		"tag": "ERGEBNIS",
+		"is_result": true,
+		"text": str(res_info.get("text", "")),
+		"summary": summary,
+		"left_label": "Weiter",
+		"right_label": "Weiter",
+	}
+	var tex: Texture2D = _portrait_textures.get(str(res_card["portrait"]), _portrait_textures.get("mucki"))
+	active_card.load_card(res_card, tex)
+	_update_hint_buttons(res_card)
+	_reset_hint_highlights()
+	active_card.play_enter_animation(_card_rest_pos + BACK_CARD_OFFSET * _fit_scale, BACK_CARD_SCALE)
+	active_card.interactable = true
+	_state = GameState.PLAYING
+
+
+func _advance_to_next_day() -> void:
 	_day += 1
 	_update_day_label()
 	_apply_season_atmosphere(_get_current_season(), true)
-
 	var next_card := _pick_next_card()
 	_show_card(next_card, true)
+
+
+func _format_effects_summary(effects: Dictionary) -> String:
+	var parts: Array[String] = []
+	for key in EventData.STAT_ORDER:
+		var d := int(effects.get(key, 0))
+		if d == 0:
+			continue
+		var label_name := str(EventData.STAT_LABELS[key])
+		var sign_txt := "+%d" % d if d > 0 else "%d" % d
+		parts.append("%s %s" % [label_name, sign_txt])
+	return "  |  ".join(parts)
 
 
 func _roll_random_outcome(outcomes: Array) -> Dictionary:

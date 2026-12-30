@@ -81,6 +81,7 @@ const TAG_STYLES := {
 	"KRISE": Color("B53C2E"),
 	"SAISON": Color("3F7B6C"),
 	"MEILENSTEIN": Color("A88224"),
+	"ERGEBNIS": Color("2E6F3A"),
 }
 
 const PORTRAIT_PATHS := {
@@ -190,6 +191,11 @@ static func get_intro_cards() -> Array[Dictionary]:
 			"right_effects": {STAT_TEAM: -5, STAT_HEALTH: 5, STAT_MONEY: -5},
 			"chain_right": {"id": "followup_first_bite", "delay": 2},
 			"mood_right": MOOD_KRAWALL,
+			"result_right": {
+				"title": "Autsch!",
+				"portrait": "mucki_evil",
+				"text": "Du willst gerade sanft streicheln - da schnappt die kleine Flauschkugel blitzschnell nach deinem Ärmel. Immerhin guckt er danach wieder unschuldig!",
+			},
 		},
 		{
 			"id": "intro_mucki_shift",
@@ -343,6 +349,11 @@ static func get_all_cards() -> Array[Dictionary]:
 			"right_effects": {STAT_MONEY: -10, STAT_TEAM: -10, STAT_HEALTH: 10},
 			"chain_right": {"id": "followup_hoodie_bill", "delay": 3},
 			"mood_right": MOOD_KRAWALL,
+			"result_right": {
+				"title": "Hoodie-Alarm!",
+				"portrait": "mucki_evil",
+				"text": "Schnapp! Ein exaktes Mucki-Muster im linken Ärmel. Die Besitzerin starrt fassungslos, Mucki kaut seelenruhig auf einem Faden.",
+			},
 		},
 		{
 			"id": "mucki_kick_range",
@@ -354,6 +365,11 @@ static func get_all_cards() -> Array[Dictionary]:
 			"left_effects": {STAT_MONEY: -5, STAT_TEAM: -10, STAT_REP: 5},
 			"right_effects": {STAT_MONEY: -15, STAT_TEAM: 10, STAT_REP: 5, STAT_HEALTH: -5},
 			"mood_right": MOOD_KRAWALL,
+			"result_right": {
+				"title": "Volltreffer!",
+				"portrait": "mucki_aufgedreht",
+				"text": "Ein gezielter Hinterhuf-Kick - und zehn Liter Wasser verwandeln die Stallgasse in ein Hallenbad. Alle rennen los für den Mopp.",
+			},
 		},
 		{
 			"id": "mucki_airpods",
@@ -374,6 +390,11 @@ static func get_all_cards() -> Array[Dictionary]:
 			"right_label": "Schild aufhängen",
 			"left_effects": {STAT_TEAM: -15, STAT_HEALTH: 5, STAT_REP: -5},
 			"right_effects": {STAT_REP: 10, STAT_TEAM: 5, STAT_MONEY: -5},
+			"result_right": {
+				"title": "Plot-Twist!",
+				"portrait": "mucki_evil",
+				"text": "Kaum beugt sich jemand besorgt runter, springt Mucki wie eine Sprungfeder hoch. Lektion gelernt: Nie einem schlafenden Shetty trauen!",
+			},
 		},
 		{
 			"id": "mucki_fence_sabotage",
@@ -396,6 +417,11 @@ static func get_all_cards() -> Array[Dictionary]:
 			"right_label": "Trennen!",
 			"left_effects": {STAT_HEALTH: -10, STAT_REP: -10, STAT_TEAM: 10, STAT_MONEY: 10},
 			"right_effects": {STAT_MONEY: -5, STAT_HEALTH: 10, STAT_REP: 5, STAT_TEAM: -10},
+			"result_left": {
+				"title": "Frieden gerettet",
+				"portrait": "horse_black",
+				"text": "Donner atmet erleichtert auf und versteckt sich sicherheitshalber hinter dem Heuballen. Mucki fühlt sich wie der unangefochtene Endboss.",
+			},
 		},
 		{
 			"id": "mucki_muzzle",
@@ -440,6 +466,11 @@ static func get_all_cards() -> Array[Dictionary]:
 			"right_label": "Lass ihn machen",
 			"left_effects": {STAT_MONEY: -5, STAT_TEAM: -5, STAT_REP: 10},
 			"right_effects": {STAT_TEAM: 10, STAT_REP: -15, STAT_MONEY: 5},
+			"result_right": {
+				"title": "Aura -500!",
+				"portrait": "mucki_frech",
+				"text": "PFFFT und KLIRRR! Mucki liefert das legendärste Timing der Saison ab. Die Romantik ist hin - aber die ganze Gruppe lacht Tränen.",
+			},
 		},
 		{
 			"id": "mucki_gate_lock",
@@ -523,6 +554,16 @@ static func get_all_cards() -> Array[Dictionary]:
 			"right_label": "Tief durchatmen",
 			"left_effects": {STAT_TEAM: 10, STAT_REP: -15, STAT_MONEY: 5},
 			"right_effects": {STAT_REP: 5, STAT_HEALTH: 5, STAT_TEAM: -10},
+			"result_left": {
+				"title": "Tief durchgeatmet",
+				"portrait": "mucki_evil",
+				"text": "Mucki schaut beleidigt aus der Wäsche - aber nach drei Minuten schnappt er sich den Besen und trägt ihn quer durch den Gang.",
+			},
+			"result_right": {
+				"title": "Fotoshooting im Chaos",
+				"portrait": "mucki_frech",
+				"text": "Das Foto landet sofort in der Stall-Gruppe: „This is fine.“ Alle feiern es - nur wer fegt den Hafer jetzt wieder auf?",
+			},
 		},
 		{
 			"id": "mucki_uno_reverse",
@@ -534,6 +575,11 @@ static func get_all_cards() -> Array[Dictionary]:
 			"right_label": "Neue Möhre holen",
 			"left_effects": {STAT_REP: 10, STAT_TEAM: -5},
 			"right_effects": {STAT_MONEY: -5, STAT_HEALTH: 10, STAT_REP: -10},
+			"result_left": {
+				"title": "Eiskalt gekontert",
+				"portrait": "mucki_evil",
+				"text": "Der Deckel knallt zu. Mucki blinzelt einmal - und weiß genau, dass er gerade die ganze Verhandlung gewonnen hat.",
+			},
 		},
 		{
 			"id": "mucki_side_quest",
@@ -545,6 +591,11 @@ static func get_all_cards() -> Array[Dictionary]:
 			"right_label": "Einfach ignorieren",
 			"left_effects": {STAT_TEAM: 5, STAT_HEALTH: 5, STAT_REP: -10, STAT_MONEY: -5},
 			"right_effects": {STAT_MONEY: 10, STAT_REP: 5, STAT_TEAM: -10, STAT_HEALTH: -5},
+			"result_left": {
+				"title": "Quest abgeschlossen!",
+				"portrait": "mucki_scheinheilig",
+				"text": "Die Fliegenmaske ist gerettet, deine Jacke bleibt heil und Mucki blinzelt dich so lieb an, als wäre nie etwas gewesen.",
+			},
 		},
 		{
 			"id": "shadow_boop_tax",
@@ -555,6 +606,11 @@ static func get_all_cards() -> Array[Dictionary]:
 			"right_label": "Doppelte Ration!",
 			"left_effects": {STAT_TEAM: -5, STAT_REP: 5, STAT_MONEY: 5},
 			"right_effects": {STAT_MONEY: -10, STAT_TEAM: 10, STAT_HEALTH: -5, STAT_REP: -5},
+			"result_right": {
+				"title": "Deal des Tages!",
+				"portrait": "shadow",
+				"text": "Shadow wedelt wie ein Hubschrauber. Der Rasenmäher bleibt heute endlich ganz - beste Investition der Woche!",
+			},
 		},
 		{
 			"id": "horse_white_main_char",
@@ -565,6 +621,11 @@ static func get_all_cards() -> Array[Dictionary]:
 			"right_label": "Fotobombe zulassen",
 			"left_effects": {STAT_REP: 10, STAT_HEALTH: -10, STAT_TEAM: -5},
 			"right_effects": {STAT_TEAM: 10, STAT_REP: -15, STAT_MONEY: 10},
+			"result_right": {
+				"title": "Fotobombe deluxe!",
+				"portrait": "mucki_aufgedreht",
+				"text": "Perfektes Dressurfoto... fast! Genau im Auslöse-Moment springt Muckis dicker Hintern samt fliegender Mähne ins Bild. Das beste Bild des Jahres!",
+			},
 		},
 
 		# --- Story-Arc 0: Mucki & Flocke bekommen Fohlen (STORY -> Festes Ende!) ---
@@ -580,6 +641,11 @@ static func get_all_cards() -> Array[Dictionary]:
 			"right_effects": {STAT_TEAM: 5, STAT_HEALTH: 5, STAT_MONEY: -5, STAT_REP: -5},
 			"chain_right": {"id": "arc_family_date", "delay": 2},
 			"mood_right": MOOD_HARMLOS,
+			"result_right": {
+				"title": "Verknalltes Pony!",
+				"portrait": "mucki_scheinheilig",
+				"text": "Mucki bürstet sich gefühlt die Mähne zurecht und vergisst komplett, jemanden zu beißen. Der ganze Stall filmt heimlich mit!",
+			},
 		},
 		{
 			"id": "arc_family_date",
@@ -625,6 +691,16 @@ static func get_all_cards() -> Array[Dictionary]:
 			"chain_left": {"id": "arc_family_finale", "delay": 2},
 			"chain_right": {"id": "arc_family_finale", "delay": 2},
 			"mood_right": MOOD_AUFGEDREHT,
+			"result_left": {
+				"title": "Willkommen Krümel!",
+				"portrait": "mucki_scheinheilig",
+				"text": "Alle schmelzen dahin! Das kleine Fohlen wackelt auf winzigen Beinen hinter Flocke her – und knackt schon nach einer Stunde den Leckerli-Eimer.",
+			},
+			"result_right": {
+				"title": "Willkommen Mini-Mucki!",
+				"portrait": "mucki_aufgedreht",
+				"text": "Wie der Vater, so das Fohlen! Mini-Mucki dreht direkt eine Ehrenrunde durch den Stall und tritt einen leeren Eimer quer durch den Gang.",
+			},
 		},
 		{
 			"id": "arc_family_finale",
@@ -677,8 +753,8 @@ static func get_all_cards() -> Array[Dictionary]:
 			"text": "Überraschung: Der Müller hat eine Wildkamera aufgehängt! Auf dem Foto grinst Mucki mit Erdbeer-Schnute direkt in die Linse.",
 			"left_label": "Strafe zahlen",
 			"right_label": "Foto abkaufen",
-			"left_effects": {STAT_REP: 5, STAT_MONEY: 10, STAT_TEAM: -10},
-			"right_effects": {STAT_REP: 5, STAT_TEAM: 10, STAT_HEALTH: -10},
+			"left_effects": {STAT_MONEY: -15, STAT_REP: 5},
+			"right_effects": {STAT_MONEY: -20, STAT_TEAM: 15, STAT_REP: 10},
 		},
 		{
 			"id": "arc_tunnel_part3_good",
@@ -691,6 +767,11 @@ static func get_all_cards() -> Array[Dictionary]:
 			"right_label": "Selfie wagen!",
 			"left_effects": {STAT_REP: 5, STAT_MONEY: 10, STAT_TEAM: -10},
 			"right_effects": {STAT_REP: 5, STAT_TEAM: 10, STAT_HEALTH: -10},
+			"result_right": {
+				"title": "Viraler Frieden!",
+				"portrait": "mucki_scheinheilig",
+				"text": "Das Selfie mit dem Müller und einem erdbeerverschmierten Mucki wird das neue Profilbild der ganzen Dorfgruppe!",
+			},
 		},
 
 		# --- Story-Arc 2: Das Futter-Casting (STORY) ---
@@ -759,6 +840,11 @@ static func get_all_cards() -> Array[Dictionary]:
 			"right_label": "Bande dulden",
 			"left_effects": {STAT_REP: 15, STAT_HEALTH: 10, STAT_TEAM: -10},
 			"right_effects": {STAT_TEAM: 20, STAT_REP: -15, STAT_MONEY: -10},
+			"result_right": {
+				"title": "Die Stall-Gang!",
+				"portrait": "cat",
+				"text": "Mucki und Ziegenbock Gustav laufen im Gleichschritt am Zaun auf und ab. Selbst der Postbote klingelt jetzt sicherheitshalber schon 20 Meter vorher.",
+			},
 		},
 
 		# --- Zufalls- / Risiko-Karten (50/50 ZUFALL) ---
@@ -1176,6 +1262,11 @@ static func get_all_cards() -> Array[Dictionary]:
 			"left_effects": {STAT_REP: 5, STAT_TEAM: -5, STAT_HEALTH: -5, STAT_MONEY: 5},
 			"right_effects": {STAT_MONEY: -10, STAT_TEAM: 10, STAT_HEALTH: 5, STAT_REP: -10},
 			"mood_right": MOOD_HARMLOS,
+			"result_right": {
+				"title": "Bester Bodyguard!",
+				"portrait": "shadow",
+				"text": "Shadow setzt sich zufrieden neben Box 3, kaut genüsslich seinen Keks und lässt keinen einzigen Bissversuch mehr durchgehen.",
+			},
 		},
 		{
 			"id": "shadow_snack_heist",

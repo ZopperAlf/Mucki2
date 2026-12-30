@@ -33,6 +33,8 @@ const MOOD_BADGE_PATHS := {
 @onready var tag_pill: PanelContainer = $CardBody/Margin/VBox/HeaderRow/TagPill
 @onready var tag_label: Label = $CardBody/Margin/VBox/HeaderRow/TagPill/TagLabel
 @onready var event_text_label: Label = $CardBody/Margin/VBox/EventTextLabel
+@onready var result_summary_pill: PanelContainer = $CardBody/Margin/VBox/ResultSummaryPill
+@onready var result_summary_label: Label = $CardBody/Margin/VBox/ResultSummaryPill/ResultSummaryLabel
 
 var interactable: bool = false
 var _card_data: Dictionary = {}
@@ -104,6 +106,13 @@ func load_card(data: Dictionary, portrait_tex: Texture2D) -> void:
 			tag_pill.add_theme_stylebox_override("panel", dup)
 	else:
 		tag_pill.visible = false
+
+	var summary_text := str(data.get("summary", ""))
+	if summary_text != "":
+		result_summary_pill.visible = true
+		result_summary_label.text = summary_text
+	else:
+		result_summary_pill.visible = false
 
 	reset_visuals()
 
