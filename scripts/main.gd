@@ -1115,8 +1115,12 @@ func _on_card_swiped(direction: int) -> void:
 			"due_day": _day + int(chain.get("delay", 2)),
 		})
 
+	var mood_changed_to := ""
 	if _current_card.has(mood_key):
-		_set_mood(str(_current_card[mood_key]))
+		var new_mood := str(_current_card[mood_key])
+		if new_mood != _current_mood:
+			mood_changed_to = str(EventData.MOOD_INFO.get(new_mood, {}).get("label", ""))
+		_set_mood(new_mood)
 		_mood_days_left = randi_range(3, 5)
 	else:
 		_mood_days_left -= 1
@@ -1176,6 +1180,18 @@ func _on_card_swiped(direction: int) -> void:
 		_show_result_card(auto_res, effects)
 		return
 
+	# Bei allen anderen Karten: ganz kurzes Ergebnis-Banner oben einblenden
+	var short_summary := _format_effects_summary(effects)
+	var chosen_label := str(_current_card.get("left_label" if is_left else "right_label", ""))
+	var banner_text := ""
+	if short_summary != "":
+		banner_text = "%s:  %s" % [chosen_label, short_summary]
+	else:
+		banner_text = chosen_label
+	if mood_changed_to != "":
+		banner_text += "  (%s)" % mood_changed_to
+	_show_toast(banner_text, net_delta >= 0, 1.45)
+
 	_advance_to_next_day()
 
 
@@ -1233,7 +1249,7 @@ func _roll_random_outcome(outcomes: Array) -> Dictionary:
 	return outcomes[outcomes.size() - 1]
 
 
-func _show_toast(text: String, positive: bool) -> void:
+func _show_toast(text: String, positive: bool, hold_seconds: float = 1.9) -> void:
 	if _toast_tween and _toast_tween.is_valid():
 		_toast_tween.kill()
 
@@ -1247,9 +1263,9 @@ func _show_toast(text: String, positive: bool) -> void:
 	toast_banner.visible = true
 	toast_banner.modulate.a = 0.0
 	_toast_tween = create_tween()
-	_toast_tween.tween_property(toast_banner, "modulate:a", 1.0, 0.16)
-	_toast_tween.tween_interval(1.9)
-	_toast_tween.tween_property(toast_banner, "modulate:a", 0.0, 0.32)
+	_toast_tween.tween_property(toast_banner, "modulate:a", 1.0, 0.14)
+	_toast_tween.tween_interval(hold_seconds)
+	_toast_tween.tween_property(toast_banner, "modulate:a", 0.0, 0.28)
 	_toast_tween.tween_callback(func() -> void: toast_banner.visible = false)
 
 

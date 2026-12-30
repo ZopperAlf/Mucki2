@@ -218,26 +218,27 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 26
-theme_override_constants/margin_top = 26
-theme_override_constants/margin_right = 26
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
 
 [node name="VBox" type="VBoxContainer" parent="CardBody/Margin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
 [node name="PortraitFrame" type="Panel" parent="CardBody/Margin/VBox"]
 clip_children = 2
-custom_minimum_size = Vector2(0, 405)
+custom_minimum_size = Vector2(0, 340)
 layout_mode = 2
 size_flags_vertical = 3
-size_flags_stretch_ratio = 1.55
+size_flags_stretch_ratio = 1.45
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_portrait")
 
 [node name="PortraitRect" type="TextureRect" parent="CardBody/Margin/VBox/PortraitFrame"]
+clip_contents = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -338,13 +339,13 @@ text = "STORY"
 horizontal_alignment = 1
 
 [node name="EventTextLabel" type="Label" parent="CardBody/Margin/VBox"]
-custom_minimum_size = Vector2(0, 155)
+custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.24, 0.14, 0.08, 1)
-theme_override_constants/line_spacing = 6
-theme_override_font_sizes/font_size = 25
+theme_override_constants/line_spacing = 5
+theme_override_font_sizes/font_size = 24
 text = "Willkommen auf dem Reiterhof!"
 horizontal_alignment = 1
 vertical_alignment = 1
