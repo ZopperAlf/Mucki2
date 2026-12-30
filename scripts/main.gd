@@ -73,6 +73,7 @@ enum GameState { TITLE, PLAYING, RESOLVING, GAME_OVER }
 @onready var gameover_record_badge: Label = $GameOverOverlay/Center/GameOverCard/Margin/VBox/RecordBadge
 @onready var gameover_endings_label: Label = $GameOverOverlay/Center/GameOverCard/Margin/VBox/EndingsLabel
 @onready var retry_button: Button = $GameOverOverlay/Center/GameOverCard/Margin/VBox/RetryRow/RetryButton
+@onready var go_progress_button: Button = $GameOverOverlay/Center/GameOverCard/Margin/VBox/RetryRow/GoProgressButton
 @onready var go_highscore_button: Button = $GameOverOverlay/Center/GameOverCard/Margin/VBox/RetryRow/GoHighscoreButton
 
 # Einstellungs-Overlay
@@ -85,6 +86,7 @@ enum GameState { TITLE, PLAYING, RESOLVING, GAME_OVER }
 @onready var save_status_label: Label = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SaveStatusLabel
 @onready var save_game_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SaveLoadRow/SaveGameBtn
 @onready var load_game_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SaveLoadRow/LoadGameBtn
+@onready var settings_progress_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SettingsProgressBtn
 @onready var settings_album_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SettingsAlbumBtn
 @onready var settings_highscore_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SettingsHighscoreBtn
 @onready var settings_restart_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SettingsRestartBtn
@@ -115,6 +117,12 @@ enum GameState { TITLE, PLAYING, RESOLVING, GAME_OVER }
 @onready var album_grid: GridContainer = $AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumScroll/AlbumGrid
 @onready var album_close_btn: Button = $AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumCloseBtn
 
+# Fortschritts-/Freigeschaltet-Übersicht
+@onready var progress_overlay: Control = $ProgressOverlay
+@onready var progress_summary_label: Label = $ProgressOverlay/Center/ProgressCard/Margin/VBox/ProgressSummaryLabel
+@onready var progress_sections: VBoxContainer = $ProgressOverlay/Center/ProgressCard/Margin/VBox/ProgressScroll/ProgressSections
+@onready var progress_close_btn: Button = $ProgressOverlay/Center/ProgressCard/Margin/VBox/ProgressCloseBtn
+
 var _state: GameState = GameState.TITLE
 var _stat_meters := {}
 var _stats := {}
@@ -143,6 +151,7 @@ var _highscores: Array[Dictionary] = []
 var _unlocked_endings: Array[String] = []
 var _unlocked_chars: Array[String] = ["mucki"]
 var _return_to_settings_from_album: bool = false
+var _return_to_settings_from_progress: bool = false
 var _sound_enabled: bool = true
 var _sound_volume: float = 0.8
 var _card_rest_pos: Vector2 = Vector2.ZERO
@@ -183,6 +192,7 @@ func _ready() -> void:
 	mood_overlay.visible = false
 	status_overlay.visible = false
 	album_overlay.visible = false
+	progress_overlay.visible = false
 
 	var preview_card: Dictionary = EventData.get_intro_cards()[0]
 	active_card.load_card(preview_card, _portrait_textures.get(str(preview_card.get("portrait", "mucki"))))
@@ -206,7 +216,7 @@ func _process(delta: float) -> void:
 
 
 func _any_modal_open() -> bool:
-	return settings_overlay.visible or highscore_overlay.visible or mood_overlay.visible or status_overlay.visible or album_overlay.visible
+	return settings_overlay.visible or highscore_overlay.visible or mood_overlay.visible or status_overlay.visible or album_overlay.visible or progress_overlay.visible
 
 
 func _load_assets() -> void:
@@ -275,6 +285,7 @@ func _connect_signals() -> void:
 	title_album_button.pressed.connect(func() -> void: _open_album(false))
 	title_highscore_button.pressed.connect(func() -> void: _open_highscores(false))
 	retry_button.pressed.connect(_start_new_game)
+	go_progress_button.pressed.connect(func() -> void: _open_progress(false))
 	go_highscore_button.pressed.connect(func() -> void: _open_highscores(false))
 
 	left_hint_btn.pressed.connect(func() -> void: _trigger_button_choice(-1))
@@ -286,6 +297,7 @@ func _connect_signals() -> void:
 	volume_slider.drag_ended.connect(_on_volume_drag_ended)
 	save_game_btn.pressed.connect(_save_run_state)
 	load_game_btn.pressed.connect(_load_run_state)
+	settings_progress_btn.pressed.connect(func() -> void: _open_progress(true))
 	settings_album_btn.pressed.connect(func() -> void: _open_album(true))
 	settings_highscore_btn.pressed.connect(func() -> void: _open_highscores(true))
 	settings_restart_btn.pressed.connect(_on_settings_restart)
@@ -300,13 +312,16 @@ func _connect_signals() -> void:
 	mood_close_btn.pressed.connect(_close_mood_overlay)
 	status_close_btn.pressed.connect(_close_status_overlay)
 	album_close_btn.pressed.connect(_close_album)
+	progress_close_btn.pressed.connect(_close_progress)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var ke := event as InputEventKey
 		if ke.keycode == KEY_ESCAPE:
-			if album_overlay.visible:
+			if progress_overlay.visible:
+				_close_progress()
+			elif album_overlay.visible:
 				_close_album()
 			elif status_overlay.visible:
 				_close_status_overlay()
@@ -357,6 +372,9 @@ func _open_settings() -> void:
 	_sync_farm_name_ui()
 	_sync_sound_ui()
 	_update_save_buttons()
+	var total_unlocked := _unlocked_chars.size() + _unlocked_endings.size()
+	var total_all := EventData.CHARACTER_ORDER.size() + EventData.TOTAL_ENDINGS
+	settings_progress_btn.text = "Freigeschaltet (%d / %d)" % [total_unlocked, total_all]
 	settings_album_btn.text = "Stall-Album (%d / %d)" % [_unlocked_chars.size(), EventData.CHARACTER_ORDER.size()]
 	active_card.interactable = false
 	settings_overlay.visible = true
@@ -405,6 +423,7 @@ func _on_settings_restart() -> void:
 	mood_overlay.visible = false
 	status_overlay.visible = false
 	album_overlay.visible = false
+	progress_overlay.visible = false
 	_start_new_game()
 
 
@@ -538,10 +557,153 @@ func _close_album() -> void:
 	if _return_to_settings_from_album:
 		_return_to_settings_from_album = false
 		_update_save_buttons()
+		var tu := _unlocked_chars.size() + _unlocked_endings.size()
+		var ta := EventData.CHARACTER_ORDER.size() + EventData.TOTAL_ENDINGS
+		settings_progress_btn.text = "Freigeschaltet (%d / %d)" % [tu, ta]
 		settings_album_btn.text = "Stall-Album (%d / %d)" % [_unlocked_chars.size(), EventData.CHARACTER_ORDER.size()]
 		settings_overlay.visible = true
 	elif _state == GameState.PLAYING and not _any_modal_open():
 		active_card.interactable = true
+
+
+# --- Gesamt-Fortschritts-Übersicht ---
+
+func _open_progress(from_settings: bool) -> void:
+	sound_fx.play("tick")
+	_return_to_settings_from_progress = from_settings
+	if from_settings:
+		settings_overlay.visible = false
+	active_card.interactable = false
+	_rebuild_progress_sections()
+	progress_overlay.visible = true
+
+
+func _close_progress() -> void:
+	sound_fx.play("tick")
+	progress_overlay.visible = false
+	if _return_to_settings_from_progress:
+		_return_to_settings_from_progress = false
+		_update_save_buttons()
+		var total_unlocked := _unlocked_chars.size() + _unlocked_endings.size()
+		var total_all := EventData.CHARACTER_ORDER.size() + EventData.TOTAL_ENDINGS
+		settings_progress_btn.text = "Freigeschaltet (%d / %d)" % [total_unlocked, total_all]
+		settings_overlay.visible = true
+	elif _state == GameState.PLAYING and not _any_modal_open():
+		active_card.interactable = true
+
+
+func _rebuild_progress_sections() -> void:
+	for child in progress_sections.get_children():
+		child.queue_free()
+
+	var total_unlocked := _unlocked_chars.size() + _unlocked_endings.size()
+	var total_all := EventData.CHARACTER_ORDER.size() + EventData.TOTAL_ENDINGS
+	var word := "Tag" if _best_days == 1 else "Tage"
+	progress_summary_label.text = "Gesamt: %d / %d  -  Rekord: %d %s" % [total_unlocked, total_all, _best_days, word]
+
+	# 1. Charaktere & Tiere
+	_add_progress_header("CHARAKTERE & TIERE (%d / %d)" % [_unlocked_chars.size(), EventData.CHARACTER_ORDER.size()])
+	var char_grid := GridContainer.new()
+	char_grid.columns = 3
+	char_grid.add_theme_constant_override("h_separation", 8)
+	char_grid.add_theme_constant_override("v_separation", 8)
+	progress_sections.add_child(char_grid)
+
+	for char_id in EventData.CHARACTER_ORDER:
+		var info: Dictionary = EventData.CHARACTERS[char_id]
+		var unlocked: bool = _unlocked_chars.has(char_id)
+		var txt := str(info["name"]) if unlocked else "???"
+		var sub := str(info.get("role", "")) if unlocked else ("Tag %d" % int(info.get("unlock_day", 0)))
+		char_grid.add_child(_make_progress_chip(txt, sub, unlocked, Color("C49A3E")))
+
+	# 2. Feste Story-Enden
+	var story_count := 0
+	for eid in EventData.STORY_ENDINGS.keys():
+		if _unlocked_endings.has(eid):
+			story_count += 1
+	_add_progress_header("FESTE STORY-ENDEN (%d / %d)" % [story_count, EventData.STORY_ENDINGS.size()])
+	for eid in EventData.STORY_ENDINGS.keys():
+		var info: Dictionary = EventData.STORY_ENDINGS[eid]
+		var unlocked: bool = _unlocked_endings.has(eid)
+		var title_txt := str(info["title"]) if unlocked else "??? (Story-Ende)"
+		var sub_txt := "Freigeschaltet" if unlocked else str(info.get("hint", ""))
+		progress_sections.add_child(_make_progress_chip(title_txt, sub_txt, unlocked, Color("3E7C47")))
+
+	# 3. Chaos- / Balance-Enden (0 oder 100)
+	var chaos_unlocked := 0
+	for sk in EventData.STAT_ORDER:
+		if _unlocked_endings.has("%s_low" % sk):
+			chaos_unlocked += 1
+		if _unlocked_endings.has("%s_high" % sk):
+			chaos_unlocked += 1
+	_add_progress_header("CHAOS-ENDEN (%d / 8)" % chaos_unlocked)
+	var chaos_grid := GridContainer.new()
+	chaos_grid.columns = 2
+	chaos_grid.add_theme_constant_override("h_separation", 8)
+	chaos_grid.add_theme_constant_override("v_separation", 8)
+	progress_sections.add_child(chaos_grid)
+
+	var sides: Array[String] = ["low", "high"]
+	for sk in EventData.STAT_ORDER:
+		var slabel: String = str(EventData.STAT_LABELS[sk])
+		for side in sides:
+			var end_id := "%s_%s" % [sk, side]
+			var unlocked: bool = _unlocked_endings.has(end_id)
+			var end_info: Dictionary = EventData.ENDINGS[sk][side]
+			var limit_txt := "0" if side == "low" else "100"
+			var title_txt := str(end_info["title"]) if unlocked else "???"
+			var sub_txt := "%s auf %s" % [slabel, limit_txt]
+			chaos_grid.add_child(_make_progress_chip(title_txt, sub_txt, unlocked, Color("B54A38")))
+
+
+func _add_progress_header(text: String) -> void:
+	var lbl := Label.new()
+	lbl.text = text
+	lbl.add_theme_font_size_override("font_size", 19)
+	lbl.add_theme_color_override("font_color", Color("472B17"))
+	progress_sections.add_child(lbl)
+
+
+func _make_progress_chip(title_txt: String, sub_txt: String, unlocked: bool, accent: Color) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var st := StyleBoxFlat.new()
+	st.bg_color = accent.lightened(0.74) if unlocked else Color("ECE2D0")
+	st.border_color = accent if unlocked else Color("BCA88E")
+	st.border_width_left = 4
+	st.border_width_top = 1
+	st.border_width_right = 1
+	st.border_width_bottom = 1
+	st.corner_radius_top_left = 11
+	st.corner_radius_top_right = 11
+	st.corner_radius_bottom_right = 11
+	st.corner_radius_bottom_left = 11
+	st.content_margin_left = 10.0
+	st.content_margin_top = 7.0
+	st.content_margin_right = 10.0
+	st.content_margin_bottom = 7.0
+	panel.add_theme_stylebox_override("panel", st)
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 1)
+	panel.add_child(col)
+
+	var t_lbl := Label.new()
+	t_lbl.text = title_txt
+	t_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t_lbl.add_theme_font_size_override("font_size", 15)
+	t_lbl.add_theme_color_override("font_color", Color("331D0F") if unlocked else Color("7A634C"))
+	col.add_child(t_lbl)
+
+	if sub_txt != "":
+		var s_lbl := Label.new()
+		s_lbl.text = sub_txt
+		s_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		s_lbl.add_theme_font_size_override("font_size", 13)
+		s_lbl.add_theme_color_override("font_color", accent.darkened(0.28) if unlocked else Color("8C765D"))
+		col.add_child(s_lbl)
+
+	return panel
 
 
 func _rebuild_album_grid() -> void:
@@ -1064,6 +1226,7 @@ func _load_run_state() -> void:
 	mood_overlay.visible = false
 	status_overlay.visible = false
 	album_overlay.visible = false
+	progress_overlay.visible = false
 	title_overlay.visible = false
 	gameover_overlay.visible = false
 
@@ -1085,6 +1248,7 @@ func _start_new_game() -> void:
 	mood_overlay.visible = false
 	status_overlay.visible = false
 	album_overlay.visible = false
+	progress_overlay.visible = false
 	toast_banner.visible = false
 
 	# Hofnamen aus dem Eingabefeld übernehmen (falls leer, zufällig wählen)

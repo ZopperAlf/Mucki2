@@ -132,7 +132,7 @@ const CHARACTERS := {
 		"intro": "Bauer Sepp fährt mit dem Traktor vor – frisches Heu, Äpfel und jede Menge Land-Drama!",
 	},
 	"cat": {
-		"name": "Schnurrli",
+		"name": "Cookie",
 		"role": "Stallkatze",
 		"unlock_day": 9,
 		"silhouette": "cat",
@@ -141,11 +141,11 @@ const CHARACTERS := {
 	},
 	"guest": {
 		"name": "Lena",
-		"role": "Social Media",
+		"role": "Content Creator",
 		"unlock_day": 12,
 		"silhouette": "person",
 		"portrait": "guest",
-		"intro": "Lena zieht als Einstellerin ein – Handy immer griffbereit für das nächste virale Mucki-Reel!",
+		"intro": "Lena zieht als Content Creator ein – Handy immer griffbereit für das nächste virale Mucki-Reel!",
 	},
 	"horse_palomino": {
 		"name": "Biscuit",
@@ -359,11 +359,11 @@ static func get_intro_cards() -> Array[Dictionary]:
 		},
 		{
 			"id": "intro_cat_deal",
-			"speaker": "Schnurrli",
+			"speaker": "Cookie",
 			"portrait": "cat",
 			"text": "Miau. Kurz unter uns, Chefin: Wenn du die Leckerli-Tonne gut verschließt, verrate ich dir Muckis geheime Ausbruchs-Uhrzeit.",
 			"left_label": "Tonne abschließen",
-			"right_label": "Schnurrli bestechen",
+			"right_label": "Cookie bestechen",
 			"left_effects": {STAT_REP: 5, STAT_MONEY: 10, STAT_TEAM: -10},
 			"right_effects": {STAT_MONEY: -5, STAT_TEAM: 5, STAT_REP: -10},
 			"mood_left": MOOD_FRECH,
@@ -944,7 +944,7 @@ static func get_all_cards() -> Array[Dictionary]:
 		},
 		{
 			"id": "arc_goat_part2",
-			"speaker": "Schnurrli",
+			"speaker": "Cookie",
 			"portrait": "cat",
 			"tag": "STORY",
 			"is_followup": true,
@@ -1242,7 +1242,7 @@ static func get_all_cards() -> Array[Dictionary]:
 			"mood_right": MOOD_AUFGEDREHT,
 		},
 
-		# --- Einstellerin / Social Media Lena ---
+		# --- Content Creator Lena ---
 		{
 			"id": "guest_reel",
 			"speaker": "Lena",
@@ -1330,10 +1330,10 @@ static func get_all_cards() -> Array[Dictionary]:
 			"right_effects": {STAT_REP: -15, STAT_TEAM: -5, STAT_MONEY: 5},
 		},
 
-		# --- Stallkatze Schnurrli ---
+		# --- Stallkatze Cookie ---
 		{
 			"id": "cat_mafia",
-			"speaker": "Schnurrli",
+			"speaker": "Cookie",
 			"portrait": "cat",
 			"text": "Miau. Ein Angebot, das du nicht ablehnen kannst: Mucki schmeißt den Leckerli-Eimer um, ich lenke dich ab. Mitmachen oder petzen?",
 			"left_label": "Sofort trennen!",
@@ -1344,7 +1344,7 @@ static func get_all_cards() -> Array[Dictionary]:
 		},
 		{
 			"id": "cat_back_ride",
-			"speaker": "Schnurrli",
+			"speaker": "Cookie",
 			"portrait": "cat",
 			"text": "Ich schlafe seelenruhig auf Muckis Rücken. Der einzige Moment am Tag, in dem das Pony tatsächlich niemanden beißt!",
 			"left_label": "Runterholen",
@@ -1355,7 +1355,7 @@ static func get_all_cards() -> Array[Dictionary]:
 		},
 		{
 			"id": "cat_mice",
-			"speaker": "Schnurrli",
+			"speaker": "Cookie",
 			"portrait": "cat",
 			"text": "Mäuse in der Futterkammer. Eine Dose Lachs für mich, sonst darf Mucki die Tür „kontrollieren“.",
 			"left_label": "Selber fangen",
@@ -1808,7 +1808,7 @@ static func get_all_cards() -> Array[Dictionary]:
 		},
 		{
 			"id": "followup_mafia_heist",
-			"speaker": "Schnurrli",
+			"speaker": "Cookie",
 			"portrait": "cat",
 			"is_followup": true,
 			"text": "Der Raubzug lief wie geschmiert: Alle Möhren weg, eine umgeworfene Schubkarre und null Zeugen. Miau.",

@@ -871,23 +871,33 @@ horizontal_alignment = 1
 [node name="RetryRow" type="HBoxContainer" parent="GameOverOverlay/Center/GameOverCard/Margin/VBox"]
 layout_mode = 2
 alignment = 1
-theme_override_constants/separation = 14
+theme_override_constants/separation = 10
 
 [node name="RetryButton" type="Button" parent="GameOverOverlay/Center/GameOverCard/Margin/VBox/RetryRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 21
 theme_override_styles/normal = SubResource("StyleBoxFlat_primary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_primary_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_btn_pressed")
 text = "NOCHMAL"
 
+[node name="GoProgressButton" type="Button" parent="GameOverOverlay/Center/GameOverCard/Margin/VBox/RetryRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.99, 0.95, 0.86, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_secondary_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_secondary_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_secondary_btn")
+text = "Übersicht"
+
 [node name="GoHighscoreButton" type="Button" parent="GameOverOverlay/Center/GameOverCard/Margin/VBox/RetryRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.99, 0.95, 0.86, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_secondary_btn")
@@ -1041,6 +1051,15 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_secondary_btn_disabled")
 text = "Laden"
+
+[node name="SettingsProgressBtn" type="Button" parent="SettingsOverlay/Center/SettingsCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.95, 0.86, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_secondary_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_secondary_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_secondary_btn")
+text = "Freigeschaltet (1 / 24)"
 
 [node name="SettingsAlbumBtn" type="Button" parent="SettingsOverlay/Center/SettingsCard/Margin/VBox"]
 layout_mode = 2
@@ -1356,6 +1375,74 @@ theme_override_constants/v_separation = 12
 columns = 3
 
 [node name="AlbumCloseBtn" type="Button" parent="AlbumOverlay/Center/AlbumCard/Margin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_primary_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_primary_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_btn_pressed")
+text = "Schließen"
+
+[node name="ProgressOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.14, 0.08, 0.04, 0.72)
+
+[node name="Center" type="CenterContainer" parent="ProgressOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ProgressCard" type="PanelContainer" parent="ProgressOverlay/Center"]
+custom_minimum_size = Vector2(590, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="Margin" type="MarginContainer" parent="ProgressOverlay/Center/ProgressCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 26
+
+[node name="VBox" type="VBoxContainer" parent="ProgressOverlay/Center/ProgressCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ProgressTitle" type="Label" parent="ProgressOverlay/Center/ProgressCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
+theme_override_font_sizes/font_size = 34
+text = "DEIN FORTSCHRITT"
+horizontal_alignment = 1
+
+[node name="ProgressSummaryLabel" type="Label" parent="ProgressOverlay/Center/ProgressCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.44, 0.26, 1)
+theme_override_font_sizes/font_size = 20
+text = "Freigeschaltet: 1 / 24  (Rekord: 0 Tage)"
+horizontal_alignment = 1
+
+[node name="ProgressScroll" type="ScrollContainer" parent="ProgressOverlay/Center/ProgressCard/Margin/VBox"]
+custom_minimum_size = Vector2(0, 620)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="ProgressSections" type="VBoxContainer" parent="ProgressOverlay/Center/ProgressCard/Margin/VBox/ProgressScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="ProgressCloseBtn" type="Button" parent="ProgressOverlay/Center/ProgressCard/Margin/VBox"]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
