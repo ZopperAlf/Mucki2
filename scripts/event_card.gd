@@ -317,12 +317,11 @@ func _kill_tweens() -> void:
 
 
 func _apply_portrait_variant(data: Dictionary) -> void:
-	# Standard-Ansicht für Nicht-Mucki-Bilder
+	# Natürliche, saubere Darstellung für alle handgemalten Porträts
 	var portrait_key := str(data.get("portrait", ""))
-	var is_mucki := portrait_key == "mucki" or portrait_key == "mucki_evil"
+	var is_mucki := portrait_key.begins_with("mucki")
 
-	var p_size := portrait_rect.size if portrait_rect.size.x > 10.0 else Vector2(488.0, 405.0)
-	portrait_rect.pivot_offset = p_size * 0.5
+	portrait_rect.pivot_offset = (portrait_rect.size if portrait_rect.size.x > 10.0 else Vector2(488.0, 405.0)) * 0.5
 	portrait_rect.rotation = 0.0
 	portrait_rect.scale = Vector2.ONE
 	portrait_rect.flip_h = false
@@ -333,48 +332,12 @@ func _apply_portrait_variant(data: Dictionary) -> void:
 		return
 
 	var variant := str(data.get("portrait_variant", ""))
-	if variant == "":
-		var cid := str(data.get("id", ""))
-		var h := absi(cid.hash()) % 3
-		if portrait_key == "mucki_evil":
-			variant = ["angry", "sneaky", "dramatic"][h]
-		else:
-			variant = ["normal", "innocent", "closeup"][h]
-
-	match variant:
-		"mirrored":
-			portrait_rect.flip_h = true
-			portrait_rect.scale = Vector2(1.06, 1.06)
-		"closeup":
-			portrait_rect.pivot_offset = Vector2(p_size.x * 0.28, p_size.y * 0.34)
-			portrait_rect.scale = Vector2(1.38, 1.38)
-			_show_mood_badge("sparkle")
-		"innocent":
-			portrait_rect.scale = Vector2(1.04, 1.04)
-			portrait_rect.modulate = Color(1.04, 1.02, 0.96, 1.0)
-			_show_mood_badge("sparkle")
-		"sneaky":
-			portrait_rect.flip_h = true
-			portrait_rect.pivot_offset = Vector2(p_size.x * 0.72, p_size.y * 0.34)
-			portrait_rect.scale = Vector2(1.28, 1.28)
-			portrait_rect.rotation = deg_to_rad(-2.8)
-			portrait_rect.modulate = Color(0.96, 0.89, 0.82, 1.0)
-			_show_mood_badge("alert")
-		"angry":
-			portrait_rect.pivot_offset = Vector2(p_size.x * 0.28, p_size.y * 0.32)
-			portrait_rect.scale = Vector2(1.42, 1.42)
-			portrait_rect.rotation = deg_to_rad(3.2)
-			portrait_rect.modulate = Color(1.04, 0.84, 0.8, 1.0)
-			_show_mood_badge("angry")
-		"dramatic":
-			portrait_rect.flip_h = true
-			portrait_rect.pivot_offset = Vector2(p_size.x * 0.72, p_size.y * 0.34)
-			portrait_rect.scale = Vector2(1.34, 1.34)
-			portrait_rect.rotation = deg_to_rad(2.2)
-			portrait_rect.modulate = Color(0.9, 0.88, 0.96, 1.0)
-			_show_mood_badge("alert")
-		_:
-			portrait_rect.scale = Vector2.ONE
+	if portrait_key == "mucki_evil" or variant == "angry":
+		_show_mood_badge("angry")
+	elif variant == "sneaky" or variant == "dramatic":
+		_show_mood_badge("alert")
+	elif portrait_key == "mucki_scheinheilig" or variant == "innocent" or variant == "closeup":
+		_show_mood_badge("sparkle")
 
 
 func _show_mood_badge(badge_key: String) -> void:

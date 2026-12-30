@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bniew25cjs0qu"
-path="res://.godot/imported/char_horse_palomino.svg-4b60d002372a194b436089375732bc3b.ctex"
+uid="uid://52gx525bg3f"
+path="res://.godot/imported/char_mucki_evil.jpg-fc6028e2e0e6fee0328cf8ef617e6f66.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/char_horse_palomino.svg"
-dest_files=["res://.godot/imported/char_horse_palomino.svg-4b60d002372a194b436089375732bc3b.ctex"]
+source_file="res://assets/portraits/char_mucki_evil.jpg"
+dest_files=["res://.godot/imported/char_mucki_evil.jpg-fc6028e2e0e6fee0328cf8ef617e6f66.ctex"]
 
 [params]
 
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

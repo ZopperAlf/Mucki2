@@ -957,7 +957,7 @@ func _show_card(card: Dictionary, from_back: bool) -> void:
 	_last_card_id = str(card.get("id", ""))
 	_last_speaker = str(card.get("speaker", ""))
 
-	var portrait_key := str(card.get("portrait", "event"))
+	var portrait_key := _resolve_portrait_key(card)
 	var tex: Texture2D = _portrait_textures.get(portrait_key, _portrait_textures.get("event"))
 
 	active_card.load_card(card, tex)
@@ -974,6 +974,48 @@ func _show_card(card: Dictionary, from_back: bool) -> void:
 
 	active_card.interactable = true
 	_state = GameState.PLAYING
+
+
+func _resolve_portrait_key(card: Dictionary) -> String:
+	var base_key := str(card.get("portrait", "event"))
+	if base_key != "mucki" and base_key != "mucki_evil":
+		return base_key
+
+	var variant := str(card.get("portrait_variant", ""))
+	var cid := str(card.get("id", ""))
+
+	# Action- & Ausbruchs-Karten -> aufgedrehte Koppel-Zoomies!
+	var zoomie_ids: Array[String] = [
+		"event_spring_grass",
+		"followup_mucki_escape",
+		"mucki_vacuum",
+		"mucki_rope_pull",
+		"event_summer_flies",
+		"event_summer_hose",
+		"event_autumn_pumpkin",
+	]
+	if zoomie_ids.has(cid):
+		return "mucki_aufgedreht"
+
+	if base_key == "mucki_evil":
+		if variant == "sneaky":
+			return "mucki_frech"
+		if _current_mood == EventData.MOOD_AUFGEDREHT:
+			return "mucki_aufgedreht"
+		return "mucki_evil"
+
+	if variant == "innocent" or variant == "closeup":
+		return "mucki_scheinheilig"
+
+	match _current_mood:
+		EventData.MOOD_HARMLOS:
+			return "mucki_scheinheilig"
+		EventData.MOOD_AUFGEDREHT:
+			return "mucki_aufgedreht"
+		EventData.MOOD_KRAWALL:
+			return "mucki_evil"
+		_:
+			return "mucki_frech" if (absi(cid.hash()) % 2 == 0) else "mucki"
 
 
 func _trigger_button_choice(direction: int) -> void:
