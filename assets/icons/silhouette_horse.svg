@@ -1,7 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-  <rect width="128" height="128" rx="14" fill="#D5C4A8"/>
-  <!-- Horse head silhouette -->
-  <path d="M36 120 L46 68 L36 30 L56 44 C64 40, 74 42, 82 50 L96 76 C100 84, 96 94, 88 94 C80 94, 76 86, 70 84 L66 120 Z" fill="#4B382A" opacity="0.72"/>
-  <path d="M44 48 C34 62, 30 82, 30 106" fill="none" stroke="#4B382A" stroke-width="10" stroke-linecap="round" opacity="0.55"/>
-  <circle cx="72" cy="70" r="14" fill="#D5C4A8" opacity="0.22"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="62%">
+      <stop offset="0%" stop-color="#EDE0C9"/>
+      <stop offset="100%" stop-color="#C9B290"/>
+    </radialGradient>
+    <linearGradient id="ink" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5C402B"/>
+      <stop offset="100%" stop-color="#362316"/>
+    </linearGradient>
+  </defs>
+  <!-- Warm parchment cameo card -->
+  <rect x="6" y="6" width="244" height="244" rx="28" fill="url(#bg)" stroke="#9C7C58" stroke-width="4"/>
+  <rect x="16" y="16" width="224" height="224" rx="22" fill="none" stroke="#B59670" stroke-width="2" stroke-dasharray="5 5" opacity="0.7"/>
+  <!-- Soft medallion glow -->
+  <circle cx="128" cy="128" r="88" fill="#DFCEB0" opacity="0.75"/>
+  <!-- Anatomically graceful horse head & neck profile silhouette -->
+  <path d="M88 228
+           C86 196, 86 164, 90 138
+           C82 146, 74 156, 68 168
+           C64 148, 70 124, 86 106
+           C76 110, 68 116, 62 124
+           C64 104, 76 88, 94 78
+           C92 66, 94 50, 98 38
+           C108 46, 114 58, 116 68
+           C120 56, 126 44, 134 36
+           C136 48, 136 62, 134 72
+           C142 74, 150 78, 158 88
+           C168 100, 178 114, 188 128
+           C194 136, 196 146, 190 156
+           C186 164, 176 168, 166 166
+           C158 164, 152 158, 146 152
+           C138 158, 134 166, 136 180
+           C140 198, 148 214, 156 228 Z"
+        fill="url(#ink)"/>
+  <!-- Delicate light rim accent for mane & cheek -->
+  <path d="M100 84 C88 100, 82 122, 82 146" fill="none" stroke="#E8D8BC" stroke-width="3" stroke-linecap="round" opacity="0.28"/>
+  <path d="M158 104 C168 116, 176 128, 182 138" fill="none" stroke="#E8D8BC" stroke-width="2.5" stroke-linecap="round" opacity="0.22"/>
+  <!-- Small soft sparkle question badge -->
+  <circle cx="204" cy="52" r="18" fill="#8C6B47"/>
+  <path d="M198 46 C198 41, 210 41, 210 47 C210 51, 204 52, 204 56" fill="none" stroke="#FAF1DC" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="204" cy="61" r="2.2" fill="#FAF1DC"/>
 </svg>

@@ -586,9 +586,11 @@ func _rebuild_album_grid() -> void:
 		if unlocked:
 			var pkey: String = str(info.get("portrait", "mucki"))
 			img.texture = _portrait_textures.get(pkey)
+			img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		else:
 			var skey: String = str(info.get("silhouette", "person"))
 			img.texture = _silhouette_textures.get(skey)
+			img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		col.add_child(img)
 
 		var name_lbl := Label.new()
@@ -1375,7 +1377,7 @@ func _on_card_swiped(direction: int) -> void:
 		banner_text = chosen_label
 	if mood_changed_to != "":
 		banner_text += "  (%s)" % mood_changed_to
-	_show_toast(banner_text, net_delta >= 0, 1.45)
+	_show_toast(banner_text, net_delta >= 0, 3.1)
 
 	_advance_to_next_day()
 
@@ -1452,7 +1454,7 @@ func _roll_random_outcome(outcomes: Array) -> Dictionary:
 	return outcomes[outcomes.size() - 1]
 
 
-func _show_toast(text: String, positive: bool, hold_seconds: float = 1.9) -> void:
+func _show_toast(text: String, positive: bool, hold_seconds: float = 3.2) -> void:
 	if _toast_tween and _toast_tween.is_valid():
 		_toast_tween.kill()
 
@@ -1466,9 +1468,9 @@ func _show_toast(text: String, positive: bool, hold_seconds: float = 1.9) -> voi
 	toast_banner.visible = true
 	toast_banner.modulate.a = 0.0
 	_toast_tween = create_tween()
-	_toast_tween.tween_property(toast_banner, "modulate:a", 1.0, 0.14)
+	_toast_tween.tween_property(toast_banner, "modulate:a", 1.0, 0.18)
 	_toast_tween.tween_interval(hold_seconds)
-	_toast_tween.tween_property(toast_banner, "modulate:a", 0.0, 0.28)
+	_toast_tween.tween_property(toast_banner, "modulate:a", 0.0, 0.4)
 	_toast_tween.tween_callback(func() -> void: toast_banner.visible = false)
 
 
