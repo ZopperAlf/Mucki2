@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <rect width="128" height="128" rx="14" fill="#D5C4A8"/>
+  <!-- Horse head silhouette -->
+  <path d="M36 120 L46 68 L36 30 L56 44 C64 40, 74 42, 82 50 L96 76 C100 84, 96 94, 88 94 C80 94, 76 86, 70 84 L66 120 Z" fill="#4B382A" opacity="0.72"/>
+  <path d="M44 48 C34 62, 30 82, 30 106" fill="none" stroke="#4B382A" stroke-width="10" stroke-linecap="round" opacity="0.55"/>
+  <circle cx="72" cy="70" r="14" fill="#D5C4A8" opacity="0.22"/>
+</svg>

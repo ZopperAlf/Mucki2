@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <rect width="128" height="128" rx="14" fill="#D5C4A8"/>
+  <!-- Cat silhouette -->
+  <polygon points="40,56 42,26 60,44" fill="#4B382A" opacity="0.72"/>
+  <polygon points="88,56 86,26 68,44" fill="#4B382A" opacity="0.72"/>
+  <ellipse cx="64" cy="58" rx="24" ry="20" fill="#4B382A" opacity="0.72"/>
+  <path d="M38 120 C40 88, 50 76, 64 76 C78 76, 88 88, 90 120 Z" fill="#4B382A" opacity="0.72"/>
+  <path d="M84 112 C106 108, 108 82, 96 74" fill="none" stroke="#4B382A" stroke-width="8" stroke-linecap="round" opacity="0.72"/>
+</svg>

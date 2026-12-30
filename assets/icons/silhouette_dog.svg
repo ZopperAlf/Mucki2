@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <rect width="128" height="128" rx="14" fill="#D5C4A8"/>
+  <!-- Dog silhouette -->
+  <ellipse cx="64" cy="56" rx="22" ry="20" fill="#4B382A" opacity="0.72"/>
+  <path d="M45 44 C34 40, 30 56, 38 64 Z" fill="#4B382A" opacity="0.72"/>
+  <path d="M83 44 C94 40, 98 56, 90 64 Z" fill="#4B382A" opacity="0.72"/>
+  <path d="M36 120 C36 88, 48 76, 64 76 C80 76, 92 88, 92 120 Z" fill="#4B382A" opacity="0.72"/>
+  <path d="M90 102 C106 94, 110 72, 102 58" fill="none" stroke="#4B382A" stroke-width="9" stroke-linecap="round" opacity="0.72"/>
+</svg>

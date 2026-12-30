@@ -82,6 +82,119 @@ const TAG_STYLES := {
 	"SAISON": Color("3F7B6C"),
 	"MEILENSTEIN": Color("A88224"),
 	"ERGEBNIS": Color("2E6F3A"),
+	"FREIGESCHALTET": Color("B3821F"),
+}
+
+const SILHOUETTE_PATHS := {
+	"person": "res://assets/icons/silhouette_person.svg",
+	"horse": "res://assets/icons/silhouette_horse.svg",
+	"dog": "res://assets/icons/silhouette_dog.svg",
+	"cat": "res://assets/icons/silhouette_cat.svg",
+}
+
+const CHARACTER_ORDER: Array[String] = [
+	"mucki", "rider", "shadow", "farmer",
+	"cat", "guest", "horse_palomino", "vet",
+	"horse_white", "smith", "horse_black", "inspector",
+]
+
+const CHARACTERS := {
+	"mucki": {
+		"name": "Mucki",
+		"role": "Chaos-Shetty",
+		"unlock_day": 0,
+		"silhouette": "horse",
+		"portrait": "mucki",
+		"intro": "Dein kugelrunder Start-Partner. Klein, süß, extrem frech.",
+	},
+	"rider": {
+		"name": "Clara",
+		"role": "Reitlehrerin",
+		"unlock_day": 3,
+		"silhouette": "person",
+		"portrait": "rider",
+		"intro": "Neu auf dem Hof: Reitlehrerin Clara bringt Struktur, Reitstunden und Turnier-Tipps mit!",
+	},
+	"shadow": {
+		"name": "Shadow",
+		"role": "Hofhund",
+		"unlock_day": 5,
+		"silhouette": "dog",
+		"portrait": "shadow",
+		"intro": "Wuff! Der treue Bodyguard mit grauer Schnauze ist jetzt da – und behält Mucki im Blick!",
+	},
+	"farmer": {
+		"name": "Bauer Sepp",
+		"role": "Heulieferant",
+		"unlock_day": 7,
+		"silhouette": "person",
+		"portrait": "farmer",
+		"intro": "Bauer Sepp fährt mit dem Traktor vor – frisches Heu, Äpfel und jede Menge Land-Drama!",
+	},
+	"cat": {
+		"name": "Schnurrli",
+		"role": "Stallkatze",
+		"unlock_day": 9,
+		"silhouette": "cat",
+		"portrait": "cat",
+		"intro": "Miau. Die Stallkatze taucht aus dem Heuboden auf – hoffentlich verbündet sie sich nicht mit Mucki!",
+	},
+	"guest": {
+		"name": "Lena",
+		"role": "Social Media",
+		"unlock_day": 12,
+		"silhouette": "person",
+		"portrait": "guest",
+		"intro": "Lena zieht als Einstellerin ein – Handy immer griffbereit für das nächste virale Mucki-Reel!",
+	},
+	"horse_palomino": {
+		"name": "Biscuit",
+		"role": "Chill-Pony",
+		"unlock_day": 14,
+		"silhouette": "horse",
+		"portrait": "horse_palomino",
+		"intro": "Gähn... Biscuit ist eingezogen! Tiefenentspannt, verschmust und ein heimlicher Müsli-Fan.",
+	},
+	"vet": {
+		"name": "Dr. Huf",
+		"role": "Tierärztin",
+		"unlock_day": 17,
+		"silhouette": "person",
+		"portrait": "vet",
+		"intro": "Dr. Huf hat ab sofort ein Auge auf die Gesundheit aller Pferde – Lederhandschuhe inklusive!",
+	},
+	"horse_white": {
+		"name": "Prinzessin",
+		"role": "Schimmel-Diva",
+		"unlock_day": 20,
+		"silhouette": "horse",
+		"portrait": "horse_white",
+		"intro": "Eine elegante Schimmelstute zieht in die Luxusbox ein. Bitte bloß kein Matsch in ihrer Nähe!",
+	},
+	"smith": {
+		"name": "Schmied Bruno",
+		"role": "Hufschmied",
+		"unlock_day": 23,
+		"silhouette": "person",
+		"portrait": "smith",
+		"intro": "Bruno ist jetzt regelmäßig vor Ort – stark wie ein Bär, aber vorsichtig bei Muckis Hinterhufen!",
+	},
+	"horse_black": {
+		"name": "Donner",
+		"role": "Riesen-Rappe",
+		"unlock_day": 26,
+		"silhouette": "horse",
+		"portrait": "horse_black",
+		"intro": "650 Kilo pures Warmblut! Und doch hat Donner verdächtig viel Respekt vor dem dicken Mini-Schecken.",
+	},
+	"inspector": {
+		"name": "Herr Streng",
+		"role": "Stall-Prüfer",
+		"unlock_day": 30,
+		"silhouette": "person",
+		"portrait": "inspector",
+		"intro": "Offizieller Besuch vom Amt: Herr Streng hat sein Klemmbrett gezückt – jetzt gilt höchste Ordnung!",
+	},
 }
 
 const PORTRAIT_PATHS := {

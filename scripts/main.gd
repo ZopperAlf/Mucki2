@@ -60,6 +60,7 @@ enum GameState { TITLE, PLAYING, RESOLVING, GAME_OVER }
 @onready var title_best_label: Label = $TitleOverlay/Center/TitleCard/Margin/VBox/TitleBestLabel
 @onready var play_button: Button = $TitleOverlay/Center/TitleCard/Margin/VBox/PlayButton
 @onready var title_load_button: Button = $TitleOverlay/Center/TitleCard/Margin/VBox/TitleActionsRow/TitleLoadButton
+@onready var title_album_button: Button = $TitleOverlay/Center/TitleCard/Margin/VBox/TitleActionsRow/TitleAlbumButton
 @onready var title_highscore_button: Button = $TitleOverlay/Center/TitleCard/Margin/VBox/TitleActionsRow/TitleHighscoreButton
 @onready var gameover_overlay: Control = $GameOverOverlay
 @onready var gameover_icon_wrap: Panel = $GameOverOverlay/Center/GameOverCard/Margin/VBox/StatIconWrap
@@ -84,6 +85,7 @@ enum GameState { TITLE, PLAYING, RESOLVING, GAME_OVER }
 @onready var save_status_label: Label = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SaveStatusLabel
 @onready var save_game_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SaveLoadRow/SaveGameBtn
 @onready var load_game_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SaveLoadRow/LoadGameBtn
+@onready var settings_album_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SettingsAlbumBtn
 @onready var settings_highscore_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SettingsHighscoreBtn
 @onready var settings_restart_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SettingsRestartBtn
 @onready var settings_close_btn: Button = $SettingsOverlay/Center/SettingsCard/Margin/VBox/SettingsCloseBtn
@@ -107,11 +109,18 @@ enum GameState { TITLE, PLAYING, RESOLVING, GAME_OVER }
 @onready var status_tips_label: Label = $StatusOverlay/Center/StatusCard/Margin/VBox/TipsBox/TipsLabel
 @onready var status_close_btn: Button = $StatusOverlay/Center/StatusCard/Margin/VBox/StatusCloseBtn
 
+# Stall-Album-Overlay
+@onready var album_overlay: Control = $AlbumOverlay
+@onready var album_progress_label: Label = $AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumProgressLabel
+@onready var album_grid: GridContainer = $AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumScroll/AlbumGrid
+@onready var album_close_btn: Button = $AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumCloseBtn
+
 var _state: GameState = GameState.TITLE
 var _stat_meters := {}
 var _stats := {}
 var _icon_textures := {}
 var _portrait_textures := {}
+var _silhouette_textures := {}
 var _particle_soft_tex: Texture2D
 var _particle_leaf_tex: Texture2D
 
@@ -132,6 +141,8 @@ var _farm_name: String = "Ponyhof Sonnenschein"
 var _best_days: int = 0
 var _highscores: Array[Dictionary] = []
 var _unlocked_endings: Array[String] = []
+var _unlocked_chars: Array[String] = ["mucki"]
+var _return_to_settings_from_album: bool = false
 var _sound_enabled: bool = true
 var _sound_volume: float = 0.8
 var _card_rest_pos: Vector2 = Vector2.ZERO
@@ -144,6 +155,7 @@ var _has_danger: bool = false
 var _nudge_shown: bool = false
 var _family_arc_offered: bool = false
 var _showing_result_card: bool = false
+var _skip_day_increment: bool = false
 var _toast_tween: Tween
 var _return_to_settings_from_hs: bool = false
 
@@ -170,6 +182,7 @@ func _ready() -> void:
 	highscore_overlay.visible = false
 	mood_overlay.visible = false
 	status_overlay.visible = false
+	album_overlay.visible = false
 
 	var preview_card: Dictionary = EventData.get_intro_cards()[0]
 	active_card.load_card(preview_card, _portrait_textures.get(str(preview_card.get("portrait", "mucki"))))
@@ -193,7 +206,7 @@ func _process(delta: float) -> void:
 
 
 func _any_modal_open() -> bool:
-	return settings_overlay.visible or highscore_overlay.visible or mood_overlay.visible or status_overlay.visible
+	return settings_overlay.visible or highscore_overlay.visible or mood_overlay.visible or status_overlay.visible or album_overlay.visible
 
 
 func _load_assets() -> void:
@@ -204,6 +217,11 @@ func _load_assets() -> void:
 		var path: String = EventData.PORTRAIT_PATHS[portrait_key]
 		if ResourceLoader.exists(path):
 			_portrait_textures[portrait_key] = load(path) as Texture2D
+
+	for sil_key in EventData.SILHOUETTE_PATHS.keys():
+		var spath: String = EventData.SILHOUETTE_PATHS[sil_key]
+		if ResourceLoader.exists(spath):
+			_silhouette_textures[sil_key] = load(spath) as Texture2D
 
 	_particle_soft_tex = load(PARTICLE_SOFT_PATH) as Texture2D
 	_particle_leaf_tex = load(PARTICLE_LEAF_PATH) as Texture2D
@@ -254,6 +272,7 @@ func _connect_signals() -> void:
 	settings_farm_random_btn.pressed.connect(_randomize_farm_name)
 	settings_farm_input.text_changed.connect(_on_farm_name_changed)
 	title_load_button.pressed.connect(_load_run_state)
+	title_album_button.pressed.connect(func() -> void: _open_album(false))
 	title_highscore_button.pressed.connect(func() -> void: _open_highscores(false))
 	retry_button.pressed.connect(_start_new_game)
 	go_highscore_button.pressed.connect(func() -> void: _open_highscores(false))
@@ -267,6 +286,7 @@ func _connect_signals() -> void:
 	volume_slider.drag_ended.connect(_on_volume_drag_ended)
 	save_game_btn.pressed.connect(_save_run_state)
 	load_game_btn.pressed.connect(_load_run_state)
+	settings_album_btn.pressed.connect(func() -> void: _open_album(true))
 	settings_highscore_btn.pressed.connect(func() -> void: _open_highscores(true))
 	settings_restart_btn.pressed.connect(_on_settings_restart)
 	settings_close_btn.pressed.connect(_close_settings)
@@ -279,13 +299,16 @@ func _connect_signals() -> void:
 	mood_pill.gui_input.connect(_on_mood_pill_gui_input)
 	mood_close_btn.pressed.connect(_close_mood_overlay)
 	status_close_btn.pressed.connect(_close_status_overlay)
+	album_close_btn.pressed.connect(_close_album)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var ke := event as InputEventKey
 		if ke.keycode == KEY_ESCAPE:
-			if status_overlay.visible:
+			if album_overlay.visible:
+				_close_album()
+			elif status_overlay.visible:
 				_close_status_overlay()
 			elif mood_overlay.visible:
 				_close_mood_overlay()
@@ -334,6 +357,7 @@ func _open_settings() -> void:
 	_sync_farm_name_ui()
 	_sync_sound_ui()
 	_update_save_buttons()
+	settings_album_btn.text = "Stall-Album (%d / %d)" % [_unlocked_chars.size(), EventData.CHARACTER_ORDER.size()]
 	active_card.interactable = false
 	settings_overlay.visible = true
 	highscore_overlay.visible = false
@@ -380,6 +404,7 @@ func _on_settings_restart() -> void:
 	highscore_overlay.visible = false
 	mood_overlay.visible = false
 	status_overlay.visible = false
+	album_overlay.visible = false
 	_start_new_game()
 
 
@@ -493,6 +518,157 @@ func _close_status_overlay() -> void:
 	status_overlay.visible = false
 	if _state == GameState.PLAYING and not _any_modal_open():
 		active_card.interactable = true
+
+
+# --- Stall-Album & Charakter-Freischaltung ---
+
+func _open_album(from_settings: bool) -> void:
+	sound_fx.play("tick")
+	_return_to_settings_from_album = from_settings
+	if from_settings:
+		settings_overlay.visible = false
+	active_card.interactable = false
+	_rebuild_album_grid()
+	album_overlay.visible = true
+
+
+func _close_album() -> void:
+	sound_fx.play("tick")
+	album_overlay.visible = false
+	if _return_to_settings_from_album:
+		_return_to_settings_from_album = false
+		_update_save_buttons()
+		settings_album_btn.text = "Stall-Album (%d / %d)" % [_unlocked_chars.size(), EventData.CHARACTER_ORDER.size()]
+		settings_overlay.visible = true
+	elif _state == GameState.PLAYING and not _any_modal_open():
+		active_card.interactable = true
+
+
+func _rebuild_album_grid() -> void:
+	for child in album_grid.get_children():
+		child.queue_free()
+
+	album_progress_label.text = "Entdeckt: %d / %d" % [_unlocked_chars.size(), EventData.CHARACTER_ORDER.size()]
+
+	for char_id in EventData.CHARACTER_ORDER:
+		var info: Dictionary = EventData.CHARACTERS[char_id]
+		var unlocked: bool = _unlocked_chars.has(char_id)
+
+		var card := PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color("FAF1DC") if unlocked else Color("E6D9C3")
+		st.border_color = Color("C49A3E") if unlocked else Color("A68E71")
+		st.border_width_left = 3
+		st.border_width_top = 3
+		st.border_width_right = 3
+		st.border_width_bottom = 3
+		st.corner_radius_top_left = 14
+		st.corner_radius_top_right = 14
+		st.corner_radius_bottom_right = 14
+		st.corner_radius_bottom_left = 14
+		st.content_margin_left = 8.0
+		st.content_margin_top = 8.0
+		st.content_margin_right = 8.0
+		st.content_margin_bottom = 8.0
+		card.add_theme_stylebox_override("panel", st)
+
+		var col := VBoxContainer.new()
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.add_theme_constant_override("separation", 4)
+		card.add_child(col)
+
+		var img := TextureRect.new()
+		img.custom_minimum_size = Vector2(128, 128)
+		img.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		if unlocked:
+			var pkey: String = str(info.get("portrait", "mucki"))
+			img.texture = _portrait_textures.get(pkey)
+		else:
+			var skey: String = str(info.get("silhouette", "person"))
+			img.texture = _silhouette_textures.get(skey)
+		col.add_child(img)
+
+		var name_lbl := Label.new()
+		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_lbl.text = str(info["name"]) if unlocked else "???"
+		name_lbl.add_theme_font_size_override("font_size", 17)
+		name_lbl.add_theme_color_override("font_color", Color("3D2312") if unlocked else Color("6B543D"))
+		col.add_child(name_lbl)
+
+		var sub_lbl := Label.new()
+		sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var uday: int = int(info.get("unlock_day", 0))
+		if unlocked:
+			sub_lbl.text = str(info.get("role", ""))
+			sub_lbl.add_theme_color_override("font_color", Color("2E6F3A"))
+		else:
+			sub_lbl.text = "Ab Tag %d" % uday
+			sub_lbl.add_theme_color_override("font_color", Color("7E654B"))
+		sub_lbl.add_theme_font_size_override("font_size", 14)
+		col.add_child(sub_lbl)
+
+		album_grid.add_child(card)
+
+
+func _get_card_char_id(card: Dictionary) -> String:
+	var pkey := str(card.get("portrait", "event"))
+	if pkey.begins_with("mucki"):
+		return "mucki"
+	if pkey == "event":
+		return ""
+	if EventData.CHARACTERS.has(pkey):
+		return pkey
+	return ""
+
+
+func _is_card_unlocked(card: Dictionary) -> bool:
+	var cid := _get_card_char_id(card)
+	return cid == "" or _unlocked_chars.has(cid)
+
+
+func _find_next_day_unlock() -> String:
+	for char_id in EventData.CHARACTER_ORDER:
+		if _unlocked_chars.has(char_id):
+			continue
+		var info: Dictionary = EventData.CHARACTERS[char_id]
+		if _day >= int(info.get("unlock_day", 999)):
+			return char_id
+	return ""
+
+
+func _unlock_character_and_show(char_id: String) -> void:
+	if not EventData.CHARACTERS.has(char_id):
+		return
+	if not _unlocked_chars.has(char_id):
+		_unlocked_chars.append(char_id)
+		_save_data()
+	sound_fx.play("milestone")
+	_showing_result_card = true
+	_skip_day_increment = true
+	var info: Dictionary = EventData.CHARACTERS[char_id]
+	var pkey: String = str(info.get("portrait", "mucki"))
+	var unlock_card := {
+		"id": "unlock_" + char_id,
+		"speaker": "Neu: " + str(info["name"]),
+		"portrait": pkey,
+		"tag": "FREIGESCHALTET",
+		"is_result": true,
+		"text": str(info.get("intro", "")),
+		"summary": "%s  |  Stall-Album: %d / %d" % [str(info.get("role", "")), _unlocked_chars.size(), EventData.CHARACTER_ORDER.size()],
+		"left_label": "Cool!",
+		"right_label": "Weiter!",
+	}
+	var tex: Texture2D = _portrait_textures.get(pkey, _portrait_textures.get("mucki"))
+	active_card.load_card(unlock_card, tex)
+	_update_hint_buttons(unlock_card)
+	_reset_hint_highlights()
+	active_card.play_enter_animation(_card_rest_pos + BACK_CARD_OFFSET * _fit_scale, BACK_CARD_SCALE)
+	active_card.interactable = true
+	_state = GameState.PLAYING
+	_deck_bag.clear()
 
 
 func _rebuild_status_overview() -> void:
@@ -885,6 +1061,7 @@ func _load_run_state() -> void:
 	highscore_overlay.visible = false
 	mood_overlay.visible = false
 	status_overlay.visible = false
+	album_overlay.visible = false
 	title_overlay.visible = false
 	gameover_overlay.visible = false
 
@@ -905,6 +1082,7 @@ func _start_new_game() -> void:
 	highscore_overlay.visible = false
 	mood_overlay.visible = false
 	status_overlay.visible = false
+	album_overlay.visible = false
 	toast_banner.visible = false
 
 	# Hofnamen aus dem Eingabefeld übernehmen (falls leer, zufällig wählen)
@@ -927,6 +1105,7 @@ func _start_new_game() -> void:
 	_danger_pulse_time = 0.0
 	_family_arc_offered = false
 	_showing_result_card = false
+	_skip_day_increment = false
 	_mood_days_left = randi_range(3, 5)
 	_set_mood(EventData.MOOD_ORDER[randi() % EventData.MOOD_ORDER.size()])
 
@@ -943,7 +1122,13 @@ func _start_new_game() -> void:
 	_apply_season_atmosphere(_get_current_season(), true)
 
 	var intros := EventData.get_intro_cards()
-	var start_card: Dictionary = intros[randi() % intros.size()]
+	var available_intros: Array[Dictionary] = []
+	for ic in intros:
+		if _is_card_unlocked(ic):
+			available_intros.append(ic)
+	if available_intros.is_empty():
+		available_intros.append(intros[0])
+	var start_card: Dictionary = available_intros[randi() % available_intros.size()]
 	_state = GameState.PLAYING
 	_show_card(start_card, false)
 
@@ -1198,10 +1383,14 @@ func _on_card_swiped(direction: int) -> void:
 func _show_result_card(res_info: Dictionary, effects: Dictionary) -> void:
 	_showing_result_card = true
 	var summary := _format_effects_summary(effects)
+	var req_portrait := str(res_info.get("portrait", _current_card.get("portrait", "mucki")))
+	var req_char := req_portrait if EventData.CHARACTERS.has(req_portrait) else ("mucki" if req_portrait.begins_with("mucki") else "")
+	if req_char != "" and not _unlocked_chars.has(req_char):
+		req_portrait = "mucki_frech"
 	var res_card := {
 		"id": str(_current_card.get("id", "res")) + "_result",
 		"speaker": str(res_info.get("title", "Ergebnis")),
-		"portrait": str(res_info.get("portrait", _current_card.get("portrait", "mucki"))),
+		"portrait": req_portrait,
 		"tag": "ERGEBNIS",
 		"is_result": true,
 		"text": str(res_info.get("text", "")),
@@ -1219,10 +1408,24 @@ func _show_result_card(res_info: Dictionary, effects: Dictionary) -> void:
 
 
 func _advance_to_next_day() -> void:
-	_day += 1
+	if _skip_day_increment:
+		_skip_day_increment = false
+	else:
+		_day += 1
 	_update_day_label()
 	_apply_season_atmosphere(_get_current_season(), true)
+
+	# Prüfen, ob ein neuer Charakter oder ein neues Tier freigeschaltet wird!
+	var new_char_id := _find_next_day_unlock()
+	if new_char_id != "":
+		_unlock_character_and_show(new_char_id)
+		return
+
 	var next_card := _pick_next_card()
+	var card_cid := _get_card_char_id(next_card)
+	if card_cid != "" and not _unlocked_chars.has(card_cid):
+		_unlocked_chars.append(card_cid)
+		_save_data()
 	_show_card(next_card, true)
 
 
@@ -1281,14 +1484,16 @@ func _pick_next_card() -> Dictionary:
 			if _cards_by_id.has(cid):
 				return _cards_by_id[cid]
 
-	# Sanfter Schub für die Mucki-Familien-Storyline ab Tag 4 (einmal pro Runde)
-	if not _family_arc_offered and _day >= 4 and _cards_by_id.has("arc_family_start") and randf() < 0.35:
+	# Sanfter Schub für die Mucki-Familien-Storyline ab Tag 4 (einmal pro Runde, sobald freigeschaltet)
+	if not _family_arc_offered and _day >= 4 and _cards_by_id.has("arc_family_start") and _is_card_unlocked(_cards_by_id["arc_family_start"]) and randf() < 0.35:
 		_family_arc_offered = true
 		return _cards_by_id["arc_family_start"]
 
 	var crisis_candidates: Array[Dictionary] = []
 	for card in _all_cards:
 		if not card.has("requires_stat"):
+			continue
+		if not _is_card_unlocked(card):
 			continue
 		var cid := str(card["id"])
 		if int(_recent_crisis_day.get(cid, -99)) + 5 > _day:
@@ -1360,6 +1565,8 @@ func _refill_deck_bag(season: String) -> void:
 		if bool(card.get("is_followup", false)):
 			continue
 		if card.has("requires_stat"):
+			continue
+		if not _is_card_unlocked(card):
 			continue
 		if _is_card_valid_for_season(card, season):
 			_deck_bag.append(card)
@@ -1572,7 +1779,7 @@ func _record_highscore(days_val: int, season: String, ending_title: String) -> v
 func _update_title_best() -> void:
 	if _best_days > 0 or not _unlocked_endings.is_empty():
 		var word := "Tag" if _best_days == 1 else "Tagen"
-		title_best_label.text = "Rekord: %d %s  -  Enden: %d/%d" % [_best_days, word, _unlocked_endings.size(), EventData.TOTAL_ENDINGS]
+		title_best_label.text = "Rekord: %d %s  -  Album: %d/%d  -  Enden: %d/%d" % [_best_days, word, _unlocked_chars.size(), EventData.CHARACTER_ORDER.size(), _unlocked_endings.size(), EventData.TOTAL_ENDINGS]
 		title_best_label.visible = true
 	else:
 		title_best_label.visible = false
@@ -1588,6 +1795,14 @@ func _load_save() -> void:
 			var eid := str(e)
 			if not _unlocked_endings.has(eid):
 				_unlocked_endings.append(eid)
+
+		_unlocked_chars.clear()
+		_unlocked_chars.append("mucki")
+		var saved_chars: Array = cfg.get_value("progress", "characters", ["mucki"])
+		for ch in saved_chars:
+			var chid := str(ch)
+			if EventData.CHARACTERS.has(chid) and not _unlocked_chars.has(chid):
+				_unlocked_chars.append(chid)
 
 		_highscores.clear()
 		var saved_hs: Array = cfg.get_value("progress", "highscores", [])
@@ -1614,6 +1829,7 @@ func _save_data() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("progress", "best_days", _best_days)
 	cfg.set_value("progress", "endings", _unlocked_endings)
+	cfg.set_value("progress", "characters", _unlocked_chars)
 	cfg.set_value("progress", "highscores", _highscores)
 	cfg.set_value("settings", "sound_enabled", _sound_enabled)
 	cfg.set_value("settings", "sound_volume", _sound_volume)
