@@ -115,6 +115,9 @@ enum GameState { TITLE, PLAYING, RESOLVING, GAME_OVER }
 @onready var album_overlay: Control = $AlbumOverlay
 @onready var album_progress_label: Label = $AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumProgressLabel
 @onready var album_grid: GridContainer = $AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumScroll/AlbumGrid
+@onready var album_tip_box: PanelContainer = $AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumTipBox
+@onready var album_tip_title: Label = $AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumTipBox/Margin/VBox/AlbumTipTitle
+@onready var album_tip_text: Label = $AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumTipBox/Margin/VBox/AlbumTipText
 @onready var album_close_btn: Button = $AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumCloseBtn
 
 # Fortschritts-/Freigeschaltet-Übersicht
@@ -150,6 +153,8 @@ var _best_days: int = 0
 var _highscores: Array[Dictionary] = []
 var _unlocked_endings: Array[String] = []
 var _unlocked_chars: Array[String] = ["mucki"]
+var _pending_unlock_queue: Array[String] = []
+var _selected_album_char: String = ""
 var _return_to_settings_from_album: bool = false
 var _return_to_settings_from_progress: bool = false
 var _sound_enabled: bool = true
@@ -544,10 +549,12 @@ func _close_status_overlay() -> void:
 func _open_album(from_settings: bool) -> void:
 	sound_fx.play("tick")
 	_return_to_settings_from_album = from_settings
+	_selected_album_char = ""
 	if from_settings:
 		settings_overlay.visible = false
 	active_card.interactable = false
 	_rebuild_album_grid()
+	_update_album_tip_box()
 	album_overlay.visible = true
 
 
@@ -613,7 +620,7 @@ func _rebuild_progress_sections() -> void:
 		var info: Dictionary = EventData.CHARACTERS[char_id]
 		var unlocked: bool = _unlocked_chars.has(char_id)
 		var txt := str(info["name"]) if unlocked else "???"
-		var sub := str(info.get("role", "")) if unlocked else ("Tag %d" % int(info.get("unlock_day", 0)))
+		var sub := str(info.get("role", "")) if unlocked else _get_unlock_badge_text(info)
 		char_grid.add_child(_make_progress_chip(txt, sub, unlocked, Color("C49A3E")))
 
 	# 2. Feste Story-Enden
@@ -706,25 +713,93 @@ func _make_progress_chip(title_txt: String, sub_txt: String, unlocked: bool, acc
 	return panel
 
 
+func _get_unlock_badge_text(info: Dictionary) -> String:
+	var utype: String = str(info.get("unlock_type", "day"))
+	if utype == "decision":
+		return "Entscheidung"
+	return "Ab Tag %d" % int(info.get("unlock_day", 0))
+
+
+func _on_album_card_gui_input(event: InputEvent, char_id: String) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			sound_fx.play("tick")
+			_selected_album_char = char_id
+			_rebuild_album_grid()
+			_update_album_tip_box()
+
+
+func _update_album_tip_box() -> void:
+	var st := StyleBoxFlat.new()
+	st.border_width_left = 4
+	st.border_width_top = 2
+	st.border_width_right = 2
+	st.border_width_bottom = 2
+	st.corner_radius_top_left = 14
+	st.corner_radius_top_right = 14
+	st.corner_radius_bottom_right = 14
+	st.corner_radius_bottom_left = 14
+	st.content_margin_left = 14.0
+	st.content_margin_top = 10.0
+	st.content_margin_right = 14.0
+	st.content_margin_bottom = 10.0
+
+	if _selected_album_char == "" or not EventData.CHARACTERS.has(_selected_album_char):
+		st.bg_color = Color("F5EAD2")
+		st.border_color = Color("C49A3E")
+		album_tip_box.add_theme_stylebox_override("panel", st)
+		album_tip_title.text = "FREISCHALT-TIPPS"
+		album_tip_title.add_theme_color_override("font_color", Color("7A4B18"))
+		album_tip_text.text = "Tippe auf eine Silhouette im Album, um zu erfahren, wie du diesen Charakter freischaltest!"
+		return
+
+	var info: Dictionary = EventData.CHARACTERS[_selected_album_char]
+	var unlocked: bool = _unlocked_chars.has(_selected_album_char)
+	if unlocked:
+		st.bg_color = Color("E8F3E2")
+		st.border_color = Color("3E7C47")
+		album_tip_box.add_theme_stylebox_override("panel", st)
+		album_tip_title.text = "%s  -  %s" % [str(info["name"]), str(info.get("role", ""))]
+		album_tip_title.add_theme_color_override("font_color", Color("26582E"))
+		album_tip_text.text = str(info.get("intro", ""))
+	else:
+		st.bg_color = Color("F7E9C8")
+		st.border_color = Color("C27B2A")
+		album_tip_box.add_theme_stylebox_override("panel", st)
+		var badge: String = _get_unlock_badge_text(info)
+		album_tip_title.text = "???  -  %s" % badge
+		album_tip_title.add_theme_color_override("font_color", Color("8A4C10"))
+		album_tip_text.text = str(info.get("hint", "Spiele weiter, um diesen Charakter zu entdecken!"))
+
+
 func _rebuild_album_grid() -> void:
 	for child in album_grid.get_children():
 		child.queue_free()
 
-	album_progress_label.text = "Entdeckt: %d / %d" % [_unlocked_chars.size(), EventData.CHARACTER_ORDER.size()]
+	album_progress_label.text = "Entdeckt: %d / %d  -  Tippe für Infos & Tipps" % [_unlocked_chars.size(), EventData.CHARACTER_ORDER.size()]
 
 	for char_id in EventData.CHARACTER_ORDER:
 		var info: Dictionary = EventData.CHARACTERS[char_id]
 		var unlocked: bool = _unlocked_chars.has(char_id)
+		var is_selected: bool = (_selected_album_char == char_id)
 
 		var card := PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.mouse_filter = Control.MOUSE_FILTER_STOP
+		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var st := StyleBoxFlat.new()
-		st.bg_color = Color("FAF1DC") if unlocked else Color("E6D9C3")
-		st.border_color = Color("C49A3E") if unlocked else Color("A68E71")
-		st.border_width_left = 3
-		st.border_width_top = 3
-		st.border_width_right = 3
-		st.border_width_bottom = 3
+		if unlocked:
+			st.bg_color = Color("FFF8E7") if is_selected else Color("FAF1DC")
+			st.border_color = Color("3E7C47") if is_selected else Color("C49A3E")
+		else:
+			st.bg_color = Color("EFE0C2") if is_selected else Color("E6D9C3")
+			st.border_color = Color("C27B2A") if is_selected else Color("A68E71")
+		var bw: int = 4 if is_selected else 3
+		st.border_width_left = bw
+		st.border_width_top = bw
+		st.border_width_right = bw
+		st.border_width_bottom = bw
 		st.corner_radius_top_left = 14
 		st.corner_radius_top_right = 14
 		st.corner_radius_bottom_right = 14
@@ -735,16 +810,20 @@ func _rebuild_album_grid() -> void:
 		st.content_margin_bottom = 8.0
 		card.add_theme_stylebox_override("panel", st)
 
+		var cid_copy: String = char_id
+		card.gui_input.connect(func(ev: InputEvent) -> void: _on_album_card_gui_input(ev, cid_copy))
+
 		var col := VBoxContainer.new()
 		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_theme_constant_override("separation", 4)
 		card.add_child(col)
 
 		var img := TextureRect.new()
 		img.custom_minimum_size = Vector2(128, 128)
 		img.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		if unlocked:
 			var pkey: String = str(info.get("portrait", "mucki"))
 			img.texture = _portrait_textures.get(pkey)
@@ -757,6 +836,7 @@ func _rebuild_album_grid() -> void:
 
 		var name_lbl := Label.new()
 		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		name_lbl.text = str(info["name"]) if unlocked else "???"
 		name_lbl.add_theme_font_size_override("font_size", 17)
 		name_lbl.add_theme_color_override("font_color", Color("3D2312") if unlocked else Color("6B543D"))
@@ -764,13 +844,14 @@ func _rebuild_album_grid() -> void:
 
 		var sub_lbl := Label.new()
 		sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var uday: int = int(info.get("unlock_day", 0))
+		sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if unlocked:
 			sub_lbl.text = str(info.get("role", ""))
 			sub_lbl.add_theme_color_override("font_color", Color("2E6F3A"))
 		else:
-			sub_lbl.text = "Ab Tag %d" % uday
-			sub_lbl.add_theme_color_override("font_color", Color("7E654B"))
+			sub_lbl.text = _get_unlock_badge_text(info)
+			var utype: String = str(info.get("unlock_type", "day"))
+			sub_lbl.add_theme_color_override("font_color", Color("9A5512") if utype == "decision" else Color("7E654B"))
 		sub_lbl.add_theme_font_size_override("font_size", 14)
 		col.add_child(sub_lbl)
 
@@ -798,6 +879,8 @@ func _find_next_day_unlock() -> String:
 		if _unlocked_chars.has(char_id):
 			continue
 		var info: Dictionary = EventData.CHARACTERS[char_id]
+		if str(info.get("unlock_type", "day")) != "day":
+			continue
 		if _day >= int(info.get("unlock_day", 999)):
 			return char_id
 	return ""
@@ -1229,6 +1312,7 @@ func _load_run_state() -> void:
 	progress_overlay.visible = false
 	title_overlay.visible = false
 	gameover_overlay.visible = false
+	_pending_unlock_queue.clear()
 
 	_update_day_label()
 	_apply_season_atmosphere(_get_current_season(), true)
@@ -1265,6 +1349,7 @@ func _start_new_game() -> void:
 	_last_card_id = ""
 	_last_speaker = ""
 	_followup_queue.clear()
+	_pending_unlock_queue.clear()
 	_recent_crisis_day.clear()
 	_deck_bag.clear()
 	_has_danger = false
@@ -1466,6 +1551,15 @@ func _on_card_swiped(direction: int) -> void:
 			"due_day": _day + int(chain.get("delay", 2)),
 		})
 
+	var unlock_key := "unlock_left" if is_left else "unlock_right"
+	if _current_card.has(unlock_key):
+		var unlock_cid := str(_current_card[unlock_key])
+		if EventData.CHARACTERS.has(unlock_cid) and not _unlocked_chars.has(unlock_cid):
+			_unlocked_chars.append(unlock_cid)
+			_save_data()
+			_pending_unlock_queue.append(unlock_cid)
+			_deck_bag.clear()
+
 	var mood_changed_to := ""
 	if _current_card.has(mood_key):
 		var new_mood := str(_current_card[mood_key])
@@ -1581,7 +1675,13 @@ func _advance_to_next_day() -> void:
 	_update_day_label()
 	_apply_season_atmosphere(_get_current_season(), true)
 
-	# Prüfen, ob ein neuer Charakter oder ein neues Tier freigeschaltet wird!
+	# 1. Zuerst Charaktere feiern, die gerade durch eine Entscheidung freigeschaltet wurden!
+	if not _pending_unlock_queue.is_empty():
+		var pending_cid: String = str(_pending_unlock_queue.pop_front())
+		_unlock_character_and_show(pending_cid)
+		return
+
+	# 2. Prüfen, ob ein neuer Charakter oder ein neues Tier nach Tag freigeschaltet wird!
 	var new_char_id := _find_next_day_unlock()
 	if new_char_id != "":
 		_unlock_character_and_show(new_char_id)
@@ -1590,8 +1690,15 @@ func _advance_to_next_day() -> void:
 	var next_card := _pick_next_card()
 	var card_cid := _get_card_char_id(next_card)
 	if card_cid != "" and not _unlocked_chars.has(card_cid):
-		_unlocked_chars.append(card_cid)
-		_save_data()
+		# Folgekarte noch kurz zurückstellen, bis die Freischalt-Karte gezeigt wurde!
+		var next_id := str(next_card.get("id", ""))
+		if next_id != "":
+			_followup_queue.push_front({
+				"id": next_id,
+				"due_day": _day,
+			})
+		_unlock_character_and_show(card_cid)
+		return
 	_show_card(next_card, true)
 
 
