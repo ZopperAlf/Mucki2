@@ -114,6 +114,7 @@ enum GameState { TITLE, PLAYING, RESOLVING, GAME_OVER }
 # Stall-Album-Overlay
 @onready var album_overlay: Control = $AlbumOverlay
 @onready var album_progress_label: Label = $AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumProgressLabel
+@onready var album_scroll: ScrollContainer = $AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumScroll
 @onready var album_grid: GridContainer = $AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumScroll/AlbumGrid
 @onready var album_tip_box: PanelContainer = $AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumTipBox
 @onready var album_tip_title: Label = $AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumTipBox/Margin/VBox/AlbumTipTitle
@@ -123,6 +124,7 @@ enum GameState { TITLE, PLAYING, RESOLVING, GAME_OVER }
 # Fortschritts-/Freigeschaltet-Übersicht
 @onready var progress_overlay: Control = $ProgressOverlay
 @onready var progress_summary_label: Label = $ProgressOverlay/Center/ProgressCard/Margin/VBox/ProgressSummaryLabel
+@onready var progress_scroll: ScrollContainer = $ProgressOverlay/Center/ProgressCard/Margin/VBox/ProgressScroll
 @onready var progress_sections: VBoxContainer = $ProgressOverlay/Center/ProgressCard/Margin/VBox/ProgressScroll/ProgressSections
 @onready var progress_close_btn: Button = $ProgressOverlay/Center/ProgressCard/Margin/VBox/ProgressCloseBtn
 
@@ -155,6 +157,7 @@ var _unlocked_endings: Array[String] = []
 var _unlocked_chars: Array[String] = ["mucki"]
 var _pending_unlock_queue: Array[String] = []
 var _selected_album_char: String = ""
+var _album_press_pos: Vector2 = Vector2.ZERO
 var _return_to_settings_from_album: bool = false
 var _return_to_settings_from_progress: bool = false
 var _sound_enabled: bool = true
@@ -181,6 +184,8 @@ func _ready() -> void:
 	_build_card_database()
 	_setup_stat_meters()
 	_connect_signals()
+	_setup_scroll_container(progress_scroll)
+	_setup_scroll_container(album_scroll)
 
 	title_portrait.texture = _portrait_textures.get("mucki")
 	_sync_farm_name_ui()
@@ -509,14 +514,14 @@ func _rebuild_mood_list() -> void:
 
 		var title := Label.new()
 		title.text = str(info["label"]) + ("  (AKTUELL)" if is_active else "")
-		title.add_theme_font_size_override("font_size", 20)
+		title.add_theme_font_size_override("font_size", 23)
 		title.add_theme_color_override("font_color", base_col.darkened(0.28))
 		vbox.add_child(title)
 
 		var desc := Label.new()
 		desc.text = str(info.get("desc", ""))
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc.add_theme_font_size_override("font_size", 17)
+		desc.add_theme_font_size_override("font_size", 21)
 		desc.add_theme_color_override("font_color", Color("4A2E1A"))
 		vbox.add_child(desc)
 
@@ -546,6 +551,43 @@ func _close_status_overlay() -> void:
 
 # --- Stall-Album & Charakter-Freischaltung ---
 
+func _setup_scroll_container(sc: ScrollContainer) -> void:
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	sc.follow_focus = false
+	var vbar := sc.get_v_scroll_bar()
+	if vbar != null:
+		vbar.custom_minimum_size.x = 14.0
+		var track := StyleBoxFlat.new()
+		track.bg_color = Color("E5D6BC")
+		track.corner_radius_top_left = 7
+		track.corner_radius_top_right = 7
+		track.corner_radius_bottom_right = 7
+		track.corner_radius_bottom_left = 7
+		var grabber := StyleBoxFlat.new()
+		grabber.bg_color = Color("A67A4D")
+		grabber.corner_radius_top_left = 7
+		grabber.corner_radius_top_right = 7
+		grabber.corner_radius_bottom_right = 7
+		grabber.corner_radius_bottom_left = 7
+		var grabber_hi := StyleBoxFlat.new()
+		grabber_hi.bg_color = Color("875D34")
+		grabber_hi.corner_radius_top_left = 7
+		grabber_hi.corner_radius_top_right = 7
+		grabber_hi.corner_radius_bottom_right = 7
+		grabber_hi.corner_radius_bottom_left = 7
+		vbar.add_theme_stylebox_override("scroll", track)
+		vbar.add_theme_stylebox_override("grabber", grabber)
+		vbar.add_theme_stylebox_override("grabber_highlight", grabber_hi)
+		vbar.add_theme_stylebox_override("grabber_pressed", grabber_hi)
+	sc.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseMotion:
+			var mm := ev as InputEventMouseMotion
+			if mm.device != InputEvent.DEVICE_ID_EMULATION and (mm.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+				sc.scroll_vertical = maxi(0, sc.scroll_vertical - roundi(mm.relative.y))
+	)
+
+
 func _open_album(from_settings: bool) -> void:
 	sound_fx.play("tick")
 	_return_to_settings_from_album = from_settings
@@ -555,6 +597,7 @@ func _open_album(from_settings: bool) -> void:
 	active_card.interactable = false
 	_rebuild_album_grid()
 	_update_album_tip_box()
+	album_scroll.scroll_vertical = 0
 	album_overlay.visible = true
 
 
@@ -582,6 +625,7 @@ func _open_progress(from_settings: bool) -> void:
 		settings_overlay.visible = false
 	active_card.interactable = false
 	_rebuild_progress_sections()
+	progress_scroll.scroll_vertical = 0
 	progress_overlay.visible = true
 
 
@@ -611,9 +655,10 @@ func _rebuild_progress_sections() -> void:
 	# 1. Charaktere & Tiere
 	_add_progress_header("CHARAKTERE & TIERE (%d / %d)" % [_unlocked_chars.size(), EventData.CHARACTER_ORDER.size()])
 	var char_grid := GridContainer.new()
-	char_grid.columns = 3
-	char_grid.add_theme_constant_override("h_separation", 8)
-	char_grid.add_theme_constant_override("v_separation", 8)
+	char_grid.columns = 2
+	char_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	char_grid.add_theme_constant_override("h_separation", 10)
+	char_grid.add_theme_constant_override("v_separation", 10)
 	progress_sections.add_child(char_grid)
 
 	for char_id in EventData.CHARACTER_ORDER:
@@ -646,8 +691,9 @@ func _rebuild_progress_sections() -> void:
 	_add_progress_header("CHAOS-ENDEN (%d / 8)" % chaos_unlocked)
 	var chaos_grid := GridContainer.new()
 	chaos_grid.columns = 2
-	chaos_grid.add_theme_constant_override("h_separation", 8)
-	chaos_grid.add_theme_constant_override("v_separation", 8)
+	chaos_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chaos_grid.add_theme_constant_override("h_separation", 10)
+	chaos_grid.add_theme_constant_override("v_separation", 10)
 	progress_sections.add_child(chaos_grid)
 
 	var sides: Array[String] = ["low", "high"]
@@ -666,7 +712,8 @@ func _rebuild_progress_sections() -> void:
 func _add_progress_header(text: String) -> void:
 	var lbl := Label.new()
 	lbl.text = text
-	lbl.add_theme_font_size_override("font_size", 19)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.add_theme_font_size_override("font_size", 23)
 	lbl.add_theme_color_override("font_color", Color("472B17"))
 	progress_sections.add_child(lbl)
 
@@ -674,39 +721,43 @@ func _add_progress_header(text: String) -> void:
 func _make_progress_chip(title_txt: String, sub_txt: String, unlocked: bool, accent: Color) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var st := StyleBoxFlat.new()
 	st.bg_color = accent.lightened(0.74) if unlocked else Color("ECE2D0")
 	st.border_color = accent if unlocked else Color("BCA88E")
-	st.border_width_left = 4
+	st.border_width_left = 5
 	st.border_width_top = 1
 	st.border_width_right = 1
 	st.border_width_bottom = 1
-	st.corner_radius_top_left = 11
-	st.corner_radius_top_right = 11
-	st.corner_radius_bottom_right = 11
-	st.corner_radius_bottom_left = 11
-	st.content_margin_left = 10.0
-	st.content_margin_top = 7.0
-	st.content_margin_right = 10.0
-	st.content_margin_bottom = 7.0
+	st.corner_radius_top_left = 12
+	st.corner_radius_top_right = 12
+	st.corner_radius_bottom_right = 12
+	st.corner_radius_bottom_left = 12
+	st.content_margin_left = 12.0
+	st.content_margin_top = 9.0
+	st.content_margin_right = 12.0
+	st.content_margin_bottom = 9.0
 	panel.add_theme_stylebox_override("panel", st)
 
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 1)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", 2)
 	panel.add_child(col)
 
 	var t_lbl := Label.new()
 	t_lbl.text = title_txt
+	t_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	t_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t_lbl.add_theme_font_size_override("font_size", 15)
+	t_lbl.add_theme_font_size_override("font_size", 19)
 	t_lbl.add_theme_color_override("font_color", Color("331D0F") if unlocked else Color("7A634C"))
 	col.add_child(t_lbl)
 
 	if sub_txt != "":
 		var s_lbl := Label.new()
 		s_lbl.text = sub_txt
+		s_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		s_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		s_lbl.add_theme_font_size_override("font_size", 13)
+		s_lbl.add_theme_font_size_override("font_size", 17)
 		s_lbl.add_theme_color_override("font_color", accent.darkened(0.28) if unlocked else Color("8C765D"))
 		col.add_child(s_lbl)
 
@@ -723,11 +774,16 @@ func _get_unlock_badge_text(info: Dictionary) -> String:
 func _on_album_card_gui_input(event: InputEvent, char_id: String) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-			sound_fx.play("tick")
-			_selected_album_char = char_id
-			_rebuild_album_grid()
-			_update_album_tip_box()
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed:
+				_album_press_pos = mb.global_position
+			elif mb.global_position.distance_to(_album_press_pos) < 16.0:
+				sound_fx.play("tick")
+				_selected_album_char = char_id
+				var saved_scroll := album_scroll.scroll_vertical
+				_rebuild_album_grid()
+				_update_album_tip_box()
+				album_scroll.set_deferred("scroll_vertical", saved_scroll)
 
 
 func _update_album_tip_box() -> void:
@@ -786,7 +842,7 @@ func _rebuild_album_grid() -> void:
 
 		var card := PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.mouse_filter = Control.MOUSE_FILTER_STOP
+		card.mouse_filter = Control.MOUSE_FILTER_PASS
 		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var st := StyleBoxFlat.new()
 		if unlocked:
@@ -837,14 +893,16 @@ func _rebuild_album_grid() -> void:
 		var name_lbl := Label.new()
 		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		name_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		name_lbl.text = str(info["name"]) if unlocked else "???"
-		name_lbl.add_theme_font_size_override("font_size", 17)
+		name_lbl.add_theme_font_size_override("font_size", 20)
 		name_lbl.add_theme_color_override("font_color", Color("3D2312") if unlocked else Color("6B543D"))
 		col.add_child(name_lbl)
 
 		var sub_lbl := Label.new()
 		sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if unlocked:
 			sub_lbl.text = str(info.get("role", ""))
 			sub_lbl.add_theme_color_override("font_color", Color("2E6F3A"))
@@ -852,7 +910,7 @@ func _rebuild_album_grid() -> void:
 			sub_lbl.text = _get_unlock_badge_text(info)
 			var utype: String = str(info.get("unlock_type", "day"))
 			sub_lbl.add_theme_color_override("font_color", Color("9A5512") if utype == "decision" else Color("7E654B"))
-		sub_lbl.add_theme_font_size_override("font_size", 14)
+		sub_lbl.add_theme_font_size_override("font_size", 17)
 		col.add_child(sub_lbl)
 
 		album_grid.add_child(card)
@@ -971,13 +1029,13 @@ func _rebuild_status_overview() -> void:
 		var name_lbl := Label.new()
 		name_lbl.text = label_name
 		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_lbl.add_theme_font_size_override("font_size", 19)
+		name_lbl.add_theme_font_size_override("font_size", 23)
 		name_lbl.add_theme_color_override("font_color", Color("3D2312"))
 		top_line.add_child(name_lbl)
 
 		var val_lbl := Label.new()
 		val_lbl.text = "%d / 100  ·  %s" % [val, status_text]
-		val_lbl.add_theme_font_size_override("font_size", 17)
+		val_lbl.add_theme_font_size_override("font_size", 21)
 		val_lbl.add_theme_color_override("font_color", bar_color.darkened(0.15))
 		top_line.add_child(val_lbl)
 
@@ -1047,7 +1105,7 @@ func _rebuild_highscore_list() -> void:
 		empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		empty_lbl.add_theme_color_override("font_color", Color("5B3B24"))
-		empty_lbl.add_theme_font_size_override("font_size", 21)
+		empty_lbl.add_theme_font_size_override("font_size", 24)
 		highscore_list.add_child(empty_lbl)
 	else:
 		for i in range(_highscores.size()):
@@ -1076,8 +1134,8 @@ func _rebuild_highscore_list() -> void:
 
 			var rank_lbl := Label.new()
 			rank_lbl.text = "#%d" % (i + 1)
-			rank_lbl.custom_minimum_size = Vector2(44, 0)
-			rank_lbl.add_theme_font_size_override("font_size", 23)
+			rank_lbl.custom_minimum_size = Vector2(48, 0)
+			rank_lbl.add_theme_font_size_override("font_size", 26)
 			rank_lbl.add_theme_color_override("font_color", Color("8C5E14") if i == 0 else Color("6B492C"))
 			hbox.add_child(rank_lbl)
 
@@ -1088,7 +1146,7 @@ func _rebuild_highscore_list() -> void:
 
 			var end_lbl := Label.new()
 			end_lbl.text = str(entry.get("ending", "Lauf beendet"))
-			end_lbl.add_theme_font_size_override("font_size", 19)
+			end_lbl.add_theme_font_size_override("font_size", 22)
 			end_lbl.add_theme_color_override("font_color", Color("3D2312"))
 			end_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			info_col.add_child(end_lbl)
@@ -1096,14 +1154,14 @@ func _rebuild_highscore_list() -> void:
 			var sub_lbl := Label.new()
 			var farm_txt := str(entry.get("farm", ""))
 			sub_lbl.text = ("%s  -  %s" % [farm_txt, str(entry.get("season", "Frühling"))]) if farm_txt != "" else str(entry.get("season", "Frühling"))
-			sub_lbl.add_theme_font_size_override("font_size", 15)
+			sub_lbl.add_theme_font_size_override("font_size", 18)
 			sub_lbl.add_theme_color_override("font_color", Color("7A573B"))
 			info_col.add_child(sub_lbl)
 
 			var d := int(entry.get("days", 0))
 			var score_lbl := Label.new()
 			score_lbl.text = "%d %s" % [d, "Tag" if d == 1 else "Tage"]
-			score_lbl.add_theme_font_size_override("font_size", 22)
+			score_lbl.add_theme_font_size_override("font_size", 25)
 			score_lbl.add_theme_color_override("font_color", Color("2D5A36"))
 			score_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			hbox.add_child(score_lbl)
@@ -1142,7 +1200,7 @@ func _rebuild_highscore_list() -> void:
 
 		var t_lbl := Label.new()
 		t_lbl.text = str(info["title"]) if unlocked else "??? (Noch unentdeckt)"
-		t_lbl.add_theme_font_size_override("font_size", 17)
+		t_lbl.add_theme_font_size_override("font_size", 21)
 		t_lbl.add_theme_color_override("font_color", Color("26582E") if unlocked else Color("6B543D"))
 		col.add_child(t_lbl)
 
@@ -1150,7 +1208,7 @@ func _rebuild_highscore_list() -> void:
 			var h_lbl := Label.new()
 			h_lbl.text = str(info.get("hint", ""))
 			h_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			h_lbl.add_theme_font_size_override("font_size", 14)
+			h_lbl.add_theme_font_size_override("font_size", 18)
 			h_lbl.add_theme_color_override("font_color", Color("7E654B"))
 			col.add_child(h_lbl)
 

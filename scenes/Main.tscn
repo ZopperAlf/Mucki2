@@ -455,7 +455,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_daypill")
 [node name="DayLabel" type="Label" parent="RootLayout/InfoRow/DayPill"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99, 0.94, 0.82, 1)
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 22
 text = "Tag 1 · Frühling"
 
 [node name="MoodPill" type="PanelContainer" parent="RootLayout/InfoRow"]
@@ -469,7 +469,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_moodpill")
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 text = "Frech  ?"
 
 [node name="Flex" type="Control" parent="RootLayout/InfoRow"]
@@ -484,7 +484,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_bestpill")
 [node name="BestLabel" type="Label" parent="RootLayout/InfoRow/BestPill"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.17, 0.1, 0.92)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 22
 text = "Rekord: 0"
 
 [node name="RightSpacer" type="Control" parent="RootLayout/InfoRow"]
@@ -563,29 +563,29 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_toast")
 [node name="ToastLabel" type="Label" parent="RootLayout/DeckArea/ToastBanner"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 22
 text = "Glück gehabt!"
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="BottomHints" type="MarginContainer" parent="RootLayout"]
-custom_minimum_size = Vector2(0, 128)
+custom_minimum_size = Vector2(0, 134)
 layout_mode = 2
-theme_override_constants/margin_left = 28
+theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 32
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 30
 
 [node name="HintsRow" type="HBoxContainer" parent="RootLayout/BottomHints"]
 layout_mode = 2
 alignment = 1
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
 
 [node name="LeftHintBtn" type="Button" parent="RootLayout/BottomHints/HintsRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.99, 0.94, 0.82, 1)
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 23
 theme_override_styles/normal = SubResource("StyleBoxFlat_hint_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hint_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_hint_btn_hover")
@@ -599,7 +599,7 @@ clip_text = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.99, 0.94, 0.82, 1)
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 23
 theme_override_styles/normal = SubResource("StyleBoxFlat_hint_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hint_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_hint_btn_hover")
@@ -627,20 +627,20 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="TitleCard" type="PanelContainer" parent="TitleOverlay/Center"]
-custom_minimum_size = Vector2(560, 0)
+custom_minimum_size = Vector2(600, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
 [node name="Margin" type="MarginContainer" parent="TitleOverlay/Center/TitleCard"]
 layout_mode = 2
-theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 40
-theme_override_constants/margin_right = 40
-theme_override_constants/margin_bottom = 36
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 34
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 32
 
 [node name="VBox" type="VBoxContainer" parent="TitleOverlay/Center/TitleCard/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
 [node name="PortraitBadge" type="Panel" parent="TitleOverlay/Center/TitleCard/Margin/VBox"]
 clip_children = 2
@@ -662,14 +662,14 @@ stretch_mode = 6
 [node name="TitleLabel" type="Label" parent="TitleOverlay/Center/TitleCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
-theme_override_font_sizes/font_size = 60
+theme_override_font_sizes/font_size = 64
 text = "MUCKI"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="TitleOverlay/Center/TitleCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.49, 0.33, 0.18, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 30
 text = "Das Chaos-Shetty"
 horizontal_alignment = 1
 
@@ -677,7 +677,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.32, 0.21, 0.12, 0.92)
 theme_override_constants/line_spacing = 4
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 text = "Süßes Mini-Pony, maximaler Schaden: Mucki beißt, tritt und plant immer was. Wische links oder rechts und halte deinen Hof im Gleichgewicht!"
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -691,7 +691,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.26, 0.15, 0.08, 1)
 theme_override_colors/font_placeholder_color = Color(0.55, 0.42, 0.29, 0.75)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 23
 theme_override_styles/normal = SubResource("StyleBoxFlat_input")
 theme_override_styles/focus = SubResource("StyleBoxFlat_input")
 text = "Ponyhof Sonnenschein"
@@ -712,7 +712,7 @@ icon_alignment = 1
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.22, 0.44, 0.26, 1)
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 24
 text = "Rekord: 0 Tage"
 horizontal_alignment = 1
 
@@ -720,7 +720,7 @@ horizontal_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 theme_override_styles/normal = SubResource("StyleBoxFlat_primary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_primary_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_btn_pressed")
@@ -736,7 +736,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.99, 0.95, 0.86, 1)
 theme_override_colors/font_disabled_color = Color(0.95, 0.92, 0.86, 0.65)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
 theme_override_styles/normal = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_secondary_btn")
@@ -747,7 +747,7 @@ text = "Laden"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.99, 0.95, 0.86, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
 theme_override_styles/normal = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_secondary_btn")
@@ -757,7 +757,7 @@ text = "Album"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.99, 0.95, 0.86, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
 theme_override_styles/normal = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_secondary_btn")
@@ -782,16 +782,16 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="GameOverCard" type="PanelContainer" parent="GameOverOverlay/Center"]
-custom_minimum_size = Vector2(560, 0)
+custom_minimum_size = Vector2(610, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
 [node name="Margin" type="MarginContainer" parent="GameOverOverlay/Center/GameOverCard"]
 layout_mode = 2
-theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 38
-theme_override_constants/margin_right = 40
-theme_override_constants/margin_bottom = 38
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 34
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 34
 
 [node name="VBox" type="VBoxContainer" parent="GameOverOverlay/Center/GameOverCard/Margin"]
 layout_mode = 2
@@ -826,14 +826,14 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_reason_badge")
 [node name="ReasonLabel" type="Label" parent="GameOverOverlay/Center/GameOverCard/Margin/VBox/ReasonBadge"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.96, 0.9, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 23
 text = "GELD: AUF 0"
 horizontal_alignment = 1
 
 [node name="GameOverTitle" type="Label" parent="GameOverOverlay/Center/GameOverCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 44
 text = "Pleite!"
 horizontal_alignment = 1
 
@@ -841,7 +841,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.32, 0.21, 0.12, 0.95)
 theme_override_constants/line_spacing = 5
-theme_override_font_sizes/font_size = 23
+theme_override_font_sizes/font_size = 26
 text = "Text..."
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -849,7 +849,7 @@ autowrap_mode = 2
 [node name="ScoreLabel" type="Label" parent="GameOverOverlay/Center/GameOverCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_font_sizes/font_size = 26
 text = "Du hast den Hof 12 Tage geleitet."
 horizontal_alignment = 1
 
@@ -857,14 +857,14 @@ horizontal_alignment = 1
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.2, 0.48, 0.25, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 25
 text = "NEUER REKORD!"
 horizontal_alignment = 1
 
 [node name="EndingsLabel" type="Label" parent="GameOverOverlay/Center/GameOverCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.31, 0.18, 0.9)
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 22
 text = "Enden entdeckt: 0 / 12"
 horizontal_alignment = 1
 
@@ -877,7 +877,7 @@ theme_override_constants/separation = 10
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_primary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_primary_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_btn_pressed")
@@ -887,7 +887,7 @@ text = "NOCHMAL"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.99, 0.95, 0.86, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
 theme_override_styles/normal = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_secondary_btn")
@@ -897,7 +897,7 @@ text = "Übersicht"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.99, 0.95, 0.86, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
 theme_override_styles/normal = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_secondary_btn")
@@ -922,25 +922,25 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="SettingsCard" type="PanelContainer" parent="SettingsOverlay/Center"]
-custom_minimum_size = Vector2(540, 0)
+custom_minimum_size = Vector2(600, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
 [node name="Margin" type="MarginContainer" parent="SettingsOverlay/Center/SettingsCard"]
 layout_mode = 2
-theme_override_constants/margin_left = 36
-theme_override_constants/margin_top = 34
-theme_override_constants/margin_right = 36
-theme_override_constants/margin_bottom = 34
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 26
 
 [node name="VBox" type="VBoxContainer" parent="SettingsOverlay/Center/SettingsCard/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
 [node name="SettingsTitle" type="Label" parent="SettingsOverlay/Center/SettingsCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 40
 text = "EINSTELLUNGEN"
 horizontal_alignment = 1
 
@@ -953,7 +953,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.26, 0.15, 0.08, 1)
 theme_override_colors/font_placeholder_color = Color(0.55, 0.42, 0.29, 0.75)
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxFlat_input")
 theme_override_styles/focus = SubResource("StyleBoxFlat_input")
 text = "Ponyhof Sonnenschein"
@@ -978,14 +978,14 @@ theme_override_constants/separation = 12
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 text = "Soundeffekte"
 
 [node name="SoundToggleBtn" type="Button" parent="SettingsOverlay/Center/SettingsCard/Margin/VBox/SoundRow"]
-custom_minimum_size = Vector2(118, 0)
+custom_minimum_size = Vector2(124, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_primary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_primary_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_btn_pressed")
@@ -998,13 +998,13 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.32, 0.21, 0.12, 0.95)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "Lautstärke"
 
 [node name="VolumeValueLabel" type="Label" parent="SettingsOverlay/Center/SettingsCard/Margin/VBox/VolumeRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "80%"
 
 [node name="VolumeSlider" type="HSlider" parent="SettingsOverlay/Center/SettingsCard/Margin/VBox"]
@@ -1020,7 +1020,7 @@ layout_mode = 2
 [node name="SaveStatusLabel" type="Label" parent="SettingsOverlay/Center/SettingsCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.31, 0.18, 0.95)
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 22
 text = "Noch kein Spielstand gespeichert."
 horizontal_alignment = 1
 
@@ -1033,7 +1033,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.99, 0.95, 0.86, 1)
 theme_override_colors/font_disabled_color = Color(0.95, 0.92, 0.86, 0.65)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_secondary_btn")
@@ -1045,7 +1045,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.99, 0.95, 0.86, 1)
 theme_override_colors/font_disabled_color = Color(0.95, 0.92, 0.86, 0.65)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_secondary_btn")
@@ -1055,7 +1055,7 @@ text = "Laden"
 [node name="SettingsProgressBtn" type="Button" parent="SettingsOverlay/Center/SettingsCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99, 0.95, 0.86, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_secondary_btn")
@@ -1064,7 +1064,7 @@ text = "Freigeschaltet (1 / 24)"
 [node name="SettingsAlbumBtn" type="Button" parent="SettingsOverlay/Center/SettingsCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99, 0.95, 0.86, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_secondary_btn")
@@ -1073,7 +1073,7 @@ text = "Stall-Album (1 / 12)"
 [node name="SettingsHighscoreBtn" type="Button" parent="SettingsOverlay/Center/SettingsCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99, 0.95, 0.86, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_font_sizes/font_size = 25
 theme_override_styles/normal = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_secondary_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_secondary_btn")
@@ -1082,7 +1082,7 @@ text = "Highscore-Liste"
 [node name="SettingsRestartBtn" type="Button" parent="SettingsOverlay/Center/SettingsCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.96, 0.9, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_font_sizes/font_size = 25
 theme_override_styles/normal = SubResource("StyleBoxFlat_danger_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_danger_btn")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_danger_btn")
@@ -1091,7 +1091,7 @@ text = "Neustart"
 [node name="SettingsCloseBtn" type="Button" parent="SettingsOverlay/Center/SettingsCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("StyleBoxFlat_primary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_primary_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_btn_pressed")
@@ -1116,25 +1116,25 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="HighscoreCard" type="PanelContainer" parent="HighscoreOverlay/Center"]
-custom_minimum_size = Vector2(540, 0)
+custom_minimum_size = Vector2(610, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
 [node name="Margin" type="MarginContainer" parent="HighscoreOverlay/Center/HighscoreCard"]
 layout_mode = 2
-theme_override_constants/margin_left = 36
-theme_override_constants/margin_top = 34
-theme_override_constants/margin_right = 36
-theme_override_constants/margin_bottom = 34
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 26
 
 [node name="VBox" type="VBoxContainer" parent="HighscoreOverlay/Center/HighscoreCard/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
 [node name="HighscoreTitle" type="Label" parent="HighscoreOverlay/Center/HighscoreCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 40
 text = "HIGHSCORE-LISTE"
 horizontal_alignment = 1
 
@@ -1145,7 +1145,7 @@ theme_override_constants/separation = 8
 [node name="StoryEndingsHeader" type="Label" parent="HighscoreOverlay/Center/HighscoreCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 25
 text = "FESTE STORY-ENDEN"
 horizontal_alignment = 1
 
@@ -1156,7 +1156,7 @@ theme_override_constants/separation = 6
 [node name="HighscoreEndingsLabel" type="Label" parent="HighscoreOverlay/Center/HighscoreCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.31, 0.18, 0.95)
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 22
 text = "Alle Enden entdeckt: 0 / 12"
 horizontal_alignment = 1
 
@@ -1164,7 +1164,7 @@ horizontal_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("StyleBoxFlat_primary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_primary_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_btn_pressed")
@@ -1189,32 +1189,32 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="MoodCard" type="PanelContainer" parent="MoodOverlay/Center"]
-custom_minimum_size = Vector2(540, 0)
+custom_minimum_size = Vector2(610, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
 [node name="Margin" type="MarginContainer" parent="MoodOverlay/Center/MoodCard"]
 layout_mode = 2
-theme_override_constants/margin_left = 34
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 34
-theme_override_constants/margin_bottom = 32
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 28
 
 [node name="VBox" type="VBoxContainer" parent="MoodOverlay/Center/MoodCard/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
 [node name="MoodOverlayTitle" type="Label" parent="MoodOverlay/Center/MoodCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 38
 text = "MUCKIS STIMMUNG"
 horizontal_alignment = 1
 
 [node name="MoodIntroLabel" type="Label" parent="MoodOverlay/Center/MoodCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.38, 0.25, 0.14, 0.92)
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 22
 text = "Die Stimmung wechselt alle paar Tage oder durch deine Entscheidungen und beeinflusst, welche Karten kommen:"
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -1227,7 +1227,7 @@ theme_override_constants/separation = 10
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("StyleBoxFlat_primary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_primary_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_btn_pressed")
@@ -1252,32 +1252,32 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="StatusCard" type="PanelContainer" parent="StatusOverlay/Center"]
-custom_minimum_size = Vector2(560, 0)
+custom_minimum_size = Vector2(610, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
 [node name="Margin" type="MarginContainer" parent="StatusOverlay/Center/StatusCard"]
 layout_mode = 2
-theme_override_constants/margin_left = 34
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 34
-theme_override_constants/margin_bottom = 32
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 28
 
 [node name="VBox" type="VBoxContainer" parent="StatusOverlay/Center/StatusCard/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
 [node name="StatusTitle" type="Label" parent="StatusOverlay/Center/StatusCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 38
 text = "HOF-ÜBERBLICK"
 horizontal_alignment = 1
 
 [node name="StatusRuleLabel" type="Label" parent="StatusOverlay/Center/StatusCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.31, 0.18, 0.95)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 22
 text = "Halte alle 4 Werte zwischen 1 und 99 – bei 0 oder 100 endet die Runde!"
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -1289,7 +1289,7 @@ theme_override_constants/separation = 10
 [node name="TipsHeader" type="Label" parent="StatusOverlay/Center/StatusCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 25
 text = "Worauf du jetzt achten solltest:"
 
 [node name="TipsBox" type="PanelContainer" parent="StatusOverlay/Center/StatusCard/Margin/VBox"]
@@ -1300,7 +1300,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_bestpill")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.17, 0.1, 0.95)
 theme_override_constants/line_spacing = 5
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 22
 text = "- Alles im grünen Bereich!"
 autowrap_mode = 2
 
@@ -1308,7 +1308,7 @@ autowrap_mode = 2
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("StyleBoxFlat_primary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_primary_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_btn_pressed")
@@ -1333,16 +1333,16 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="AlbumCard" type="PanelContainer" parent="AlbumOverlay/Center"]
-custom_minimum_size = Vector2(610, 0)
+custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
 [node name="Margin" type="MarginContainer" parent="AlbumOverlay/Center/AlbumCard"]
 layout_mode = 2
-theme_override_constants/margin_left = 26
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 26
-theme_override_constants/margin_bottom = 26
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
 
 [node name="VBox" type="VBoxContainer" parent="AlbumOverlay/Center/AlbumCard/Margin"]
 layout_mode = 2
@@ -1351,19 +1351,19 @@ theme_override_constants/separation = 12
 [node name="AlbumTitle" type="Label" parent="AlbumOverlay/Center/AlbumCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 38
 text = "STALL-ALBUM"
 horizontal_alignment = 1
 
 [node name="AlbumProgressLabel" type="Label" parent="AlbumOverlay/Center/AlbumCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.22, 0.44, 0.26, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 22
 text = "Entdeckt: 1 / 12  -  Tippe auf ??? für Tipps!"
 horizontal_alignment = 1
 
 [node name="AlbumScroll" type="ScrollContainer" parent="AlbumOverlay/Center/AlbumCard/Margin/VBox"]
-custom_minimum_size = Vector2(0, 520)
+custom_minimum_size = Vector2(0, 560)
 layout_mode = 2
 horizontal_scroll_mode = 0
 
@@ -1392,13 +1392,13 @@ theme_override_constants/separation = 3
 [node name="AlbumTipTitle" type="Label" parent="AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumTipBox/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.31, 0.09, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 22
 text = "FREISCHALT-TIPP"
 
 [node name="AlbumTipText" type="Label" parent="AlbumOverlay/Center/AlbumCard/Margin/VBox/AlbumTipBox/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 20
 text = "Tippe auf eine Silhouette im Album, um zu erfahren, wie du den Charakter freischaltest!"
 autowrap_mode = 2
 
@@ -1406,7 +1406,7 @@ autowrap_mode = 2
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("StyleBoxFlat_primary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_primary_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_btn_pressed")
@@ -1431,16 +1431,16 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="ProgressCard" type="PanelContainer" parent="ProgressOverlay/Center"]
-custom_minimum_size = Vector2(590, 0)
+custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
 [node name="Margin" type="MarginContainer" parent="ProgressOverlay/Center/ProgressCard"]
 layout_mode = 2
-theme_override_constants/margin_left = 30
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 30
-theme_override_constants/margin_bottom = 26
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
 
 [node name="VBox" type="VBoxContainer" parent="ProgressOverlay/Center/ProgressCard/Margin"]
 layout_mode = 2
@@ -1449,32 +1449,33 @@ theme_override_constants/separation = 12
 [node name="ProgressTitle" type="Label" parent="ProgressOverlay/Center/ProgressCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.16, 0.08, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 38
 text = "DEIN FORTSCHRITT"
 horizontal_alignment = 1
 
 [node name="ProgressSummaryLabel" type="Label" parent="ProgressOverlay/Center/ProgressCard/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.22, 0.44, 0.26, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 23
 text = "Freigeschaltet: 1 / 24  (Rekord: 0 Tage)"
 horizontal_alignment = 1
 
 [node name="ProgressScroll" type="ScrollContainer" parent="ProgressOverlay/Center/ProgressCard/Margin/VBox"]
-custom_minimum_size = Vector2(0, 620)
+custom_minimum_size = Vector2(0, 680)
 layout_mode = 2
 horizontal_scroll_mode = 0
 
 [node name="ProgressSections" type="VBoxContainer" parent="ProgressOverlay/Center/ProgressCard/Margin/VBox/ProgressScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 14
+mouse_filter = 2
+theme_override_constants/separation = 16
 
 [node name="ProgressCloseBtn" type="Button" parent="ProgressOverlay/Center/ProgressCard/Margin/VBox"]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("StyleBoxFlat_primary_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_primary_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_btn_pressed")
